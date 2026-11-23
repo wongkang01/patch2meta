@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch2Meta Patch Day</title>
+<style>
+:root {
+  --bg: #f6f6f4; --surface: #fcfcfb; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #7a7973;
+  --rise: #2a78d6; --fall: #e34948; --mid: #f0efec; --accent-bg: #eef4fc;
+  --warn-bg: #fff3d6; --warn-text: #6b4a00; --hl: #fff1b8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121211; --surface: #1a1a19; --border: #33332f; --grid: #2a2a27;
+    --text: #f0efec; --text-2: #c3c2b7; --muted: #9a998f;
+    --rise: #3987e5; --fall: #e66767; --mid: #383835; --accent-bg: #1c2a3d;
+    --warn-bg: #3a2e10; --warn-text: #f5d58a; --hl: #4a4220;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1a1a19; --border: #33332f; --grid: #2a2a27;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #9a998f;
+  --rise: #3987e5; --fall: #e66767; --mid: #383835; --accent-bg: #1c2a3d;
+  --warn-bg: #3a2e10; --warn-text: #f5d58a; --hl: #4a4220;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h1 small { font-weight: 500; color: var(--text-2); font-size: 14px; margin-left: 6px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.controls { display: flex; gap: 8px; align-items: center; }
+select, button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, .row:focus-visible { outline: 2px solid var(--rise); outline-offset: 2px; }
+.banner { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.stat .k { color: var(--text-2); font-size: 13px; }
+.stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-2); font-size: 13px; margin: 0 0 8px; }
+.legend svg { vertical-align: -2px; margin-right: 4px; }
+.row { display: grid; grid-template-columns: minmax(84px, 120px) 1fr 92px; gap: 8px; align-items: center;
+  padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+.row:hover, .row.sel { background: var(--accent-bg); }
+.row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.row .nums { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.row .nums .act { color: var(--text-2); }
+.row svg { width: 100%; height: 26px; display: block; overflow: visible; }
+.empty { color: var(--muted); padding: 8px 4px; }
+#detail { margin-top: 14px; }
+#detail .block { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+#detail .rat { color: var(--text-2); white-space: pre-wrap; margin: 4px 0 8px; }
+#detail ul { margin: 0; padding-left: 18px; }
+#detail li.hl { background: var(--hl); border-radius: 4px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { cursor: pointer; color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+details { margin-top: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--text-2); }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 5;
+  font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Patch2Meta <small>pro draft forecast from patch notes</small></h1>
+    <div class="controls">
+      <button id="prevBtn" aria-label="Previous patch">‹</button>
+      <select id="patchSel" aria-label="Patch"></select>
+      <button id="nextBtn" aria-label="Next patch">›</button>
+      <button id="themeBtn" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <div id="banner"></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend" aria-hidden="true">
+    <span><svg width="14" height="10"><line x1="1" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="2"/></svg>predicted interval</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>predicted Δpresence</span>
+    <span><svg width="12" height="12"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>actual Δpresence</span>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Expected to rise</h2><div id="rise"></div></section>
+    <section class="card"><h2>Expected to fall</h2><div id="fall"></div></section>
+  </div>
+  <section class="card" id="detail"><span class="muted">Select a champion to see the note lines behind the call.</span></section>
+  <details class="card">
+    <summary>All champions this patch (table)</summary>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </details>
+  <details class="card">
+    <summary>Item, rune and system changes this patch</summary>
+    <div class="chips" id="other"></div>
+  </details>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const DATA = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
+const pct = (x) => x == null ? "–" : (100 * x).toFixed(1) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let cur = DATA.patches.length - 1, selChamp = null, sortKey = "pred", sortDir = -1;
+
+function spearman(a, b) {
+  const rank = (v) => { const idx = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]); const r = Array(v.length);
+    for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++;
+      for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2; i = j + 1; } return r; };
+  const ra = rank(a), rb = rank(b), n = a.length, ma = (n - 1) / 2;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) { num += (ra[i] - ma) * (rb[i] - ma); da += (ra[i] - ma) ** 2; db += (rb[i] - ma) ** 2; }
+  return da && db ? num / Math.sqrt(da * db) : null;
+}
+
+function markSvg(c, scale) {
+  const W = 100, x = (v) => 50 + 50 * Math.max(-1, Math.min(1, v / scale));
+  const col = c.pred >= 0 ? "var(--rise)" : "var(--fall)";
+  let s = `<svg viewBox="0 0 ${W} 26" preserveAspectRatio="none" aria-hidden="true">`;
+  s += `<rect x="0" y="12" width="${W}" height="2" fill="var(--mid)"/>`;
+  s += `<rect x="49.6" y="3" width="0.8" height="20" fill="var(--muted)"/>`;
+  if (c.lo != null && c.hi != null) s += `<rect x="${x(c.lo)}" y="12" width="${Math.max(0.5, x(c.hi) - x(c.lo))}" height="2" fill="${col}" opacity="0.55"/>`;
+  s += `</svg>`;
+  // markers drawn in HTML so they stay round when the svg stretches
+  const dot = `<span style="position:absolute;left:calc(${x(c.pred)}% - 6px);top:7px;width:12px;height:12px;border-radius:50%;background:${col};box-shadow:0 0 0 2px var(--surface)"></span>`;
+  const act = c.act == null ? "" : `<span style="position:absolute;left:calc(${x(c.act)}% - 6px);top:7px;width:12px;height:12px;transform:rotate(45deg) scale(.8);border:2px solid var(--text)"></span>`;
+  return `<div style="position:relative">${s}${dot}${act}</div>`;
+}
+
+function row(c, scale) {
+  return `<div class="row${selChamp === c.c ? " sel" : ""}" tabindex="0" data-c="${esc(c.c)}">
+    <div class="name">${esc(c.c)}<small>${esc(c.role || "")} · ${pct(c.prev)} before</small></div>
+    ${markSvg(c, scale)}
+    <div class="nums">${fmt(c.pred)}<br><span class="act">${c.act == null ? "" : "actual " + fmt(c.act)}</span></div></div>`;
+}
+
+function render() {
+  const P = DATA.patches[cur];
+  $("patchSel").value = cur;
+  $("banner").innerHTML = DATA.model === "FAKE"
+    ? `<p class="banner"><strong>Fake predictions.</strong> These numbers are placeholders built from the notes and last patch's stats, for laying out the page. Real forecasts replace them after the model freeze.</p>` : "";
+  const withAct = P.champs.filter((c) => c.act != null);
+  const rho = withAct.length > 2 ? spearman(withAct.map((c) => c.pred), withAct.map((c) => c.act)) : null;
+  const changed = P.champs.filter((c) => c.notes.length).length;
+  $("stats").innerHTML = [
+    ["Pro patch", `${P.patch} <span class="muted" style="font-size:13px">from ${P.prev}</span>`],
+    ["Notes covered", P.riot.join(", ")],
+    ["Champions changed", changed],
+    ["Pro games", P.games.toLocaleString()],
+    ["Spearman, pred vs actual", rho == null ? `<span class="muted" style="font-size:14px">${P.split === "test" ? "hidden until freeze" : "no actuals"}</span>` : rho.toFixed(3)],
+    ["Predictions", DATA.model],
+  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const sorted = [...P.champs].sort((a, b) => b.pred - a.pred);
+  const rise = sorted.filter((c) => c.pred > 0).slice(0, 10);
+  const fall = sorted.filter((c) => c.pred < 0).reverse().slice(0, 10);
+  const vals = [...rise, ...fall].flatMap((c) => [c.pred, c.lo, c.hi, c.act]).filter((v) => v != null).map(Math.abs);
+  const scale = Math.max(0.05, ...vals) * 1.05;
+  $("rise").innerHTML = rise.map((c) => row(c, scale)).join("") || `<div class="empty">No champion expected to rise.</div>`;
+  $("fall").innerHTML = fall.map((c) => row(c, scale)).join("") || `<div class="empty">No champion expected to fall.</div>`;
+  document.querySelectorAll(".row").forEach((el) => {
+    const c = P.champs.find((x) => x.c === el.dataset.c);
+    el.onclick = () => { selChamp = c.c; render(); };
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selChamp = c.c; render(); } };
+    el.onmousemove = (e) => showTip(e, c);
+    el.onmouseleave = hideTip;
+  });
+
+  const sc = P.champs.find((c) => c.c === selChamp);
+  $("detail").innerHTML = !sc ? `<span class="muted">Select a champion to see the note lines behind the call.</span>` :
+    `<h2>${esc(sc.c)}: predicted ${fmt(sc.pred)}${sc.lo != null ? ` (${fmt(sc.lo)} to ${fmt(sc.hi)})` : ""}${sc.act != null ? `, actual ${fmt(sc.act)}` : ""}</h2>` +
+    (sc.notes.length ? sc.notes.map((b) => {
+      const ws = b.lines.map((l) => l.w).filter((w) => w != null).sort((a, b) => b - a);
+      const cut = ws.length ? ws[Math.min(2, ws.length - 1)] : Infinity;
+      return `<div class="block"><strong>Patch ${esc(b.patch)}</strong>${b.rationale ? `<p class="rat">${esc(b.rationale)}</p>` : `<p class="rat muted">No rationale.</p>`}
+        <ul>${b.lines.map((l) => `<li class="${l.w != null && l.w >= cut ? "hl" : ""}">${esc(l.t)}${l.w != null ? ` <span class="muted">(${l.w.toFixed(2)})</span>` : ""}</li>`).join("")}</ul></div>`;
+    }).join("") : `<p class="muted">No change to ${esc(sc.c)} in these notes; the call comes from other changes and last patch's statistics.</p>`);
+
+  const cols = [["c", "Champion"], ["role", "Role"], ["prev", "Presence before"], ["pred", "Predicted Δ"], ["lo", "Low"], ["hi", "High"], ["act", "Actual Δ"], ["n", "Changed"]];
+  const rows = P.champs.map((c) => ({...c, n: c.notes.length ? "yes" : ""}));
+  rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir; });
+  $("tbl").innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-k="${k}">${l}${k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>` +
+    `<tbody>${rows.map((c) => `<tr><td>${esc(c.c)}</td><td>${esc(c.role)}</td><td>${pct(c.prev)}</td><td>${fmt(c.pred)}</td><td>${fmt(c.lo)}</td><td>${fmt(c.hi)}</td><td>${fmt(c.act)}</td><td>${c.n}</td></tr>`).join("")}</tbody>`;
+  document.querySelectorAll("#tbl th").forEach((th) => th.onclick = () => {
+    const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : (k === "c" || k === "role" ? 1 : -1); sortKey = k; render(); });
+  $("other").innerHTML = P.other.map((o) => `<span class="chip">${esc(o.name)} <span class="muted">${o.kind} · ${esc(o.patch)}</span></span>`).join("") || `<span class="muted">None.</span>`;
+}
+
+function showTip(e, c) {
+  const t = $("tip");
+  t.innerHTML = `<strong>${esc(c.c)}</strong><br>Predicted ${fmt(c.pred)}${c.lo != null ? `<br>Interval ${fmt(c.lo)} to ${fmt(c.hi)}` : ""}<br>Actual ${c.act == null ? "not shown" : fmt(c.act)}<br>Presence before ${pct(c.prev)}`;
+  t.style.display = "block";
+  const x = Math.min(e.clientX + 14, window.innerWidth - t.offsetWidth - 8);
+  t.style.left = x + "px"; t.style.top = (e.clientY + 14) + "px";
+}
+function hideTip() { $("tip").style.display = "none"; }
+
+$("patchSel").innerHTML = DATA.patches.map((p, i) => `<option value="${i}">${p.patch} (${p.date}${p.split === "test" ? ", test" : p.split === "dev" ? ", dev" : ""})</option>`).join("");
+$("patchSel").onchange = (e) => { cur = +e.target.value; selChamp = null; render(); };
+$("prevBtn").onclick = () => { if (cur > 0) { cur--; selChamp = null; render(); } };
+$("nextBtn").onclick = () => { if (cur < DATA.patches.length - 1) { cur++; selChamp = null; render(); } };
+$("themeBtn").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+};
+render();
+</script>
+</body>
+</html>
