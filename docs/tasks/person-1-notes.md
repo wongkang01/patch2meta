@@ -1,60 +1,35 @@
-# Person 1: patch notes
+# Person 1: patch notes, integration and data freeze
 
-You turn every patch's notes into change blocks.
-Everyone downstream reads your `data/processed/changes.jsonl`, so you are on the critical path.
+You own the patch-note pipeline, branch integration, data freeze v2, and act as the second blind human annotator for Cohen's kappa.
 
 ## Links
 
 - Riot patch notes index (en-us): https://www.leagueoflegends.com/en-us/news/tags/patch-notes/
-  Use en-us, not en-sg: en-sg only lists 12.17 onward, while en-us pages go back to 9.1.
 - LoL Wiki version pages, e.g. https://wiki.leagueoflegends.com/en-us/V9.22
-  Raw wikitext: `https://wiki.leagueoflegends.com/en-us/api.php?action=parse&page=V9.22&prop=wikitext&format=json`
-- Wayback CDX API (fallback only): https://web.archive.org/cdx/search/cdx
+- Wayback CDX API: https://web.archive.org/cdx/search/cdx
 
-## What the two sources give
+## Completed
 
-| | Wiki | Riot page |
-|---|---|---|
-| Change lines (old ⇒ new) | Yes, in a fixed template | Yes, in HTML |
-| Riot's rationale prose | No | Yes |
-| Prev/next patch, release date, Riot URL | Yes (infobox) | No |
+- Raw notes fetched (`data/raw/patches.jsonl`, `data/raw/wiki/*.wikitext`, `data/raw/riot/*.html`).
+- `data/processed/changes.jsonl` v3 (9,075 blocks across 192 patches, mid-patch updates stripped per C2) and `data/processed/changes_sample.csv` (150 gameplay blocks).
+- Merged `person2/pro-labels` and `feat/baseline-zeroshot-llm` into `main`.
+- Applied `docs/checks/fearless-fix.patch` (A1/A2), populated `riot_url` (192/194 rows) in `patch_map.csv`, rebuilt and froze `data/processed/` v2 (`games.parquet`, `patch_map.csv`, `labels.parquet`, `prepatch_stats.parquet`).
+- Committed `docs/analysis-plan.md` locking data choices and pre-registered experiments.
+- Added multi-annotator `--labeller` / `--from-file` support to `patch2meta.labels.human` and two-human kappa support to `patch2meta.labels.agree`; fixed CC BY-SA licensing in `patch2meta.release.hf`.
 
-Take the change lines from the wiki and the rationale from the Riot page.
+## Remaining Steps
 
-## Steps
-
-1. Run `uv run python -m patch2meta.notes.fetch`.
-   It walks the wiki chain from V9.1, saves `data/raw/wiki/*.wikitext` and `data/raw/riot/*.html`, and writes `data/raw/patches.jsonl`.
-   A full run takes about 45 minutes and covers 192 patches (9.1 to the latest).
-   9.4 to 9.17 come from Wayback, because those Riot pages are gone; all others are live.
-   A patch whose notes are not out yet shows `riot_source: missing`; rerun the script after release.
-2. Parse the wikitext into blocks.
-   - `;{{ci|Caitlyn}}` starts a champion block; items, runes and system sections (map, objectives, dragons) have their own headings.
-   - `* {{ai|Headshot|Caitlyn}}` names the ability; `** ... increased to X from Y.` is a change line.
-   - Strip templates to plain text (`{{ap|70 to 270}}` → `70 to 270`) but keep the numbers.
-   - Fill `ChangeLine.old`, `new` and `rel_change` (mean relative change across ranks; `None` if not numeric).
-3. Extract rationale from the Riot HTML.
-   Each block is a `patch-change-block`; the name is in `change-title`, the one-line summary in `summary`, and the designer rationale in `blockquote context`.
-   The same layout appears on 9.22 and 26.21, so one parser should cover all eras; check a few patches from each year.
-   Match Riot blocks to wiki blocks by name.
-4. Strip mid-patch updates.
-   Riot adds "Mid-Patch Updates" sections after release.
-   Drop them from both sources so the model only sees what was public on patch day.
-5. Write `data/processed/changes.jsonl`, one `ChangeBlock` per line, validated with `patch2meta.schema`.
-6. Export a 150-block sample (random, spread across years and block kinds) as CSV for person 5: `block_id, patch, kind, name, rationale, lines`.
-
-## Order
-
-Do 12.17 onward first and share it, so persons 3 to 5 can start on real data.
-Then backfill 9.1 to 12.16.
-
-## Targets
-
-- Nov 19: 12.17 onward in `changes.jsonl`; sample CSV to person 5
-- Nov 21: all patches
-- Nov 23: model freeze
+1. **Blind second-annotator labelling (100 blocks):**
+   - Independently label the exact 100 blocks in `data/processed/human_labels.jsonl` without viewing Person 5's labels:
+     ```bash
+     uv run python -m patch2meta.labels.human --labeller human_p1 --from-file data/processed/human_labels.jsonl
+     ```
+   - Alternatively, fill in the blind CSV workbook and convert to `BlockLabel` JSONL with `labeller="human_p1"`.
+   - Hand `data/labels/human_p1.jsonl` to Person 5 so `patch2meta.labels.agree` computes human–human kappa and adjudicates disagreements.
+2. **Wayback snapshot alignment:**
+   - Either update `notes.fetch` to fetch the Wayback snapshot closest to publication for Riot pages (matching the proposal's leakage claim), or confirm the report's Leakage Controls wording accurately states live pages with Wayback fallback.
+3. **Co-sign the single test run:** Review the model freeze and co-sign Person 2's single `--split test --i-agree-to-score-test` run.
 
 ## Who waits on you
 
-Person 3 (LightGBM features, CommunityDragon check), person 4 (text model input), person 5 (labelling).
-If you change a field in `ChangeBlock`, tell them in the PR.
+Everyone reads frozen `data/processed/` v2; Person 5 waits on your blind `human_p1` labels for human–human kappa.

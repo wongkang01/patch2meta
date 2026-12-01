@@ -1,7 +1,8 @@
-# Person 3: game data, LightGBM and the graph stage
+# Person 3: game data, polarity-aware LightGBM and the graph stage
 
-You build the strongest model that sees only numbers.
-The project's main claim is that prose beats it, so it has to be a fair, strong baseline.
+You extract CommunityDragon ability text, audit parsed numbers, build the strongest no-prose baseline (LightGBM), export out-of-fold predictions for Person 4's residual fusion model, and build the Stage 2 relation graph.
+
+See `docs/analysis-plan.md` for all locked choices and guardrails.
 
 ## Links
 
@@ -10,30 +11,23 @@ The project's main claim is that prose beats it, so it has to be a fair, strong 
 
 ## Steps
 
-1. Ability text per champion per patch from CommunityDragon (10.1 onward).
-   Person 4 uses it as text model input; you use it for similarity edges.
-2. Check person 1's parsed numbers against a CommunityDragon diff of each patch.
-   Report the mismatch rate and send person 1 the failures.
-3. LightGBM on `labels.parquet` + `changes.jsonl` features:
-   - pre-patch statistics (prev presence, recent trend)
-   - parsed buff or nerf sign, number of changed attributes, summed relative change per ability
-   - counts of system changes by type
-   - the same features summed over each champion's partners, counters and substitutes (relation graph from person 2)
-   - Fearless share
-   It sees every number the text model sees, and no prose.
-   Tune on dev (2025) only.
-4. Graph stage for unchanged champions: a champion's indirect shift is a learned weighted sum of its neighbours' predicted shifts.
-   Build it first on LightGBM's predictions; switch to the text model's predictions when person 4 has them.
-   Compare edge weights from game statistics with weights from ability-text embedding similarity.
-   The embeddings need a short GPU run; book it with person 4.
-5. Write `data/predictions/lightgbm.csv` and `data/predictions/graph.csv`.
+1. **Ability text & numeric diff audit (CommunityDragon, 10.1 onward):**
+   - Extract per-champion per-patch ability text for Person 4 (text model & system retrieval) and for your ability-similarity graph edges.
+   - Audit Person 1's parsed numeric fields in `changes.jsonl` against CommunityDragon patch diffs; report mismatch rate and failures to Person 1.
+2. **Polarity-aware LightGBM baseline (`data/predictions/lightgbm.csv`):**
+   - **Fix attribute polarity:** Negate `rel_change` for lower-is-better attributes (`cooldown`, `mana cost`, `cost`, `cast time`, `recharge`, `channel`, etc.) before summing/aggregating features.
+   - **Strict no-prose guardrail:** **Never** use Person 5's LLM `block_labels.jsonl` (`intent` / `change_type`) as LightGBM input features—that would leak prose and LLM hindsight into the structured baseline.
+   - Features: `prepatch_stats.parquet` (including `prev_n_games` and `prev_fearless_share`), rule-parsed polarity-adjusted numeric diffs/counts from `changes.jsonl` aggregated across `riot_patches_since_prev` (C1), system change counts by kind, and neighbour-aggregated features from `relation_graph.parquet`.
+   - Tune under Person 2's **rolling-origin CV** (for both `Δpresence` and `Δpriority`).
+   - **Export forward-chaining OOF predictions** (patch-grouped) over train/dev so Person 4 can train the residual fusion design without in-sample shrinkage leakage.
+   - Refit frozen hyperparameters on `train + dev` before the single 2026 test run, and generate prospective `26.23+` predictions.
+   - *(Optional early text reference)*: Build a fast TF-IDF ridge / frozen-embedding PCA residual model on top of LightGBM as an immediate benchmark.
+3. **Stage 2 graph for unchanged champions (`data/predictions/graph.csv`):**
+   - Learned weighted sum over partners, counters, and substitutes from `relation_graph.parquet`.
+   - Compare edge weights from game statistics vs. ability-text embedding similarity.
+   - Build first on LightGBM predictions, then switch to Person 4's best text model.
+   - **Do not** add a zero-sum projection (shift-invariant under Spearman/top-$k$ and empirically false).
 
-## Targets
+## Who waits on you
 
-- Nov 19: ability text extracted
-- Nov 21: LightGBM on dev
-- Nov 23: graph stage on dev; model freeze
-
-## Also
-
-Help person 5 if they need a second labeller for borderline cases.
+Person 4 needs ability text and forward-chaining OOF LightGBM predictions; Person 5 uses LightGBM predictions for the demo comparison column.

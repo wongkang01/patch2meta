@@ -20,7 +20,7 @@ OUT = Path("data/release")
 WIKI = "https://wiki.leagueoflegends.com/en-us/V{patch}"
 
 CARD = """---
-license: cc-by-4.0
+license: cc-by-sa-4.0
 pretty_name: Patch2Meta
 task_categories:
 - text-classification
@@ -51,18 +51,21 @@ forecasts how a champion's pro pick and ban presence moves on a new patch from t
 - `changes.jsonl` ({n_blocks:,} rows): one heading of a patch's notes (a champion, item, rune or system
   block). `lines` holds each change with the old and new values as written, `rel_change` (mean relative
   change across ranks, null when not comparable), the wiki's tag and a gameplay flag; `rationale` is Riot's
-  prose. `wiki_url` and `riot_url` link the sources.
+  prose (omitted when built with `--no-rationale`). `wiki_url` and `riot_url` link the sources.
 - `block_labels.jsonl` ({n_labels:,} rows): change type and stated intent per block. `labeller` is the LLM
-  that labelled it, `rule` for blocks with no gameplay line, or `human` for the hand-labelled sample.
+  that labelled it, `rule` for blocks with no gameplay line, or `human` / `human_p1` for the hand-labelled
+  sample.
 - `champion_patch.parquet` ({n_champ:,} rows): per pro patch and champion, games, presence
   ((picks + bans) / games), presence on the previous pro patch with at least 100 games, and the change.
   {test_note}
 
-## Sources
+## Sources and License
 
-Change lines from the League of Legends Wiki (CC BY-SA), rationale from Riot Games' patch notes, pro games
-from Leaguepedia via the gptilt dataset. League of Legends is a trademark of Riot Games; this dataset is not
-endorsed by Riot Games.
+Change lines are derived from the League of Legends Wiki (CC BY-SA) and pro match data from Leaguepedia via
+the gptilt dataset (CC BY-SA 3.0); all wiki and Leaguepedia derivatives are released under **CC BY-SA 4.0**.
+Riot Games' patch-note rationale text is linked via `riot_url` and remains the property of Riot Games under
+Riot's non-commercial / Legal Jibber Jabber terms rather than CC BY-SA. League of Legends is a trademark of
+Riot Games; this dataset is not endorsed by Riot Games.
 
 Built {today}.
 """
@@ -72,6 +75,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
     ap.add_argument("--include-test", action="store_true")
+    ap.add_argument(
+        "--no-rationale", action="store_true", help="omit Riot rationale prose (keep riot_url links only)"
+    )
     ap.add_argument("--push", metavar="REPO_ID")
     args = ap.parse_args()
 
@@ -86,6 +92,8 @@ def main() -> None:
     with (OUT / "changes.jsonl").open("w") as f:
         for line in Path("data/processed/changes.jsonl").read_text().splitlines():
             b = json.loads(line)
+            if args.no_rationale:
+                b["rationale"] = None
             b["wiki_url"] = WIKI.format(patch=b["patch"])
             b["riot_url"] = riot_url.get(b["patch"])
             f.write(json.dumps(b) + "\n")
