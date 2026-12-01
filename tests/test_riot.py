@@ -1,5 +1,9 @@
 """Regression tests for Riot patch-note rationale extraction and block matching."""
 
+from pathlib import Path
+
+import pytest
+
 from patch2meta.notes.riot import _loose_ok, attach, riot_blocks
 from patch2meta.schema import ChangeBlock, ChangeLine
 
@@ -170,3 +174,380 @@ def test_mid_section_intro_card_and_unhandled_h3_and_loose_matching():
     assert _loose_ok("Mosstomper Seedling", "Mosstomper")
     assert _loose_ok("Jack of All Trades", "Jack of All Trades Jack of All Trades")
     assert _loose_ok("Relic Shield", "Relic Shield Line")
+
+
+def _block_lines(
+    patch: str, kind: str, name: str, lines: list[tuple[str, str | None, str | None, str]]
+) -> ChangeBlock:
+    return ChangeBlock(
+        block_id=f"{patch}:{kind}:{name}",
+        patch=patch,
+        kind=kind,
+        name=name,
+        rationale=None,
+        lines=[
+            ChangeLine(
+                ability=None,
+                attribute=attr,
+                old=old,
+                new=new,
+                rel_change=None,
+                raw=raw,
+                tag=None,
+                gameplay=True,
+            )
+            for attr, old, new, raw in lines
+        ],
+        gameplay=True,
+    )
+
+
+def test_v5_titled_empty_sec_intro_signpost_and_recipe_guard():
+    """Empty titled blocks inherit non-signpost banner/section intros; signposts and recipe-only blocks do not."""
+    html = """
+    <header class="header-primary"><h2>Runes</h2></header>
+    <div class="white-stone">
+      <h3>Minor Rune Tuning</h3>
+      <blockquote class="blockquote context">Giving power back to minor runes.</blockquote>
+    </div>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Ghost Poro</h3>
+      <div class="attribute-change">Duration: 60 seconds ⇒ 90 seconds</div>
+    </div>
+    <header class="header-primary"><h2>Items</h2></header>
+    <div class="white-stone">
+      <blockquote class="blockquote context">Here are the item updates below.</blockquote>
+    </div>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">B. F. Sword</h3>
+      <div class="attribute-change">Attack Damage: 40 ⇒ 45</div>
+    </div>
+    <div class="white-stone">
+      <h3>Enchanter Items</h3>
+      <blockquote class="blockquote context">Enchanter items were too strong.</blockquote>
+      <p>Forbidden Idol and Ardent Censer tuning.</p>
+    </div>
+    """
+    blocks = [
+        _block_lines(
+            "9.9", "rune", "Ghost Poro", [("duration", "60", "90", "Duration increased to 90 from 60.")]
+        ),
+        _block_lines("14.1", "item", "B. F. Sword", [("ad", "40", "45", "AD increased to 45 from 40.")]),
+        _block_lines(
+            "12.14",
+            "item",
+            "Forbidden Idol",
+            [("recipe", None, None, "Now builds into Ardent Censer instead of Mikael's.")],
+        ),
+    ]
+    attach(blocks, riot_blocks(html))
+    by_name = {b.name: b.rationale for b in blocks}
+    assert by_name["Ghost Poro"] == "Giving power back to minor runes."
+    assert by_name["B. F. Sword"] is None
+    assert by_name["Forbidden Idol"] is None
+
+
+def test_v5_bare_card_prose_card_and_multi_subcard_system_concat():
+    """Bare cards, prose-only cards, and multi-subcard system blocks recover and concatenate rationales."""
+    html = """
+    <header class="header-primary"><h2>Systems</h2></header>
+    <div class="white-stone">
+      <p><strong>DRAGON PATIENCE</strong></p>
+      <blockquote class="blockquote context">Adding the patience bar to all dragons.</blockquote>
+      <ul><li>Patience leash range: 1000 ⇒ 900</li></ul>
+    </div>
+    <header class="header-primary"><h2>Slow Resistance Calculation Adjustment</h2></header>
+    <div class="white-stone">
+      <blockquote class="blockquote context">Adjusting how slow resistance stacks to match tenacity stacking.</blockquote>
+    </div>
+    <header class="header-primary"><h2>Vision</h2></header>
+    <div class="white-stone">
+      <h3>Faelights</h3>
+      <blockquote class="blockquote context">Faelights improve vision around side lanes.</blockquote>
+      <ul><li>Faelight bonus vision radius: 900</li></ul>
+    </div>
+    <div class="white-stone">
+      <h3>Other Vision Changes</h3>
+      <blockquote class="blockquote context">Buffing trinket cooldowns alongside Faelights.</blockquote>
+      <ul><li>Stealth Ward cooldown: 210 seconds ⇒ 170 seconds</li></ul>
+    </div>
+    """
+    blocks = [
+        _block_lines(
+            "13.17",
+            "system",
+            "Dragon",
+            [("Dragon: leash range", "1000", "900", "Dragon patience leash range reduced to 900 from 1000.")],
+        ),
+        _block_lines(
+            "10.4",
+            "system",
+            "Combat rules",
+            [
+                (
+                    "Slow Resistance: stacking",
+                    None,
+                    None,
+                    "Slow resistance now stacks multiplicatively like tenacity.",
+                )
+            ],
+        ),
+        _block_lines(
+            "26.01",
+            "system",
+            "Vision",
+            [
+                ("Faelights", None, None, "Faelight wards reveal bonus vision radius of 900 units."),
+                (
+                    "Stealth Ward",
+                    "210",
+                    "170",
+                    "Stealth Ward cooldown reduced to 170 seconds from 210 seconds.",
+                ),
+            ],
+        ),
+    ]
+    attach(blocks, riot_blocks(html))
+    by_name = {b.name: b.rationale for b in blocks}
+    assert by_name["Dragon"] == "Adding the patience bar to all dragons."
+    assert by_name["Combat rules"] == "Adjusting how slow resistance stacks to match tenacity stacking."
+    assert by_name["Vision"] == (
+        "Faelights improve vision around side lanes.\n\nBuffing trinket cooldowns alongside Faelights."
+    )
+
+
+def test_v5_delta_package_rounding_fuzzy_aliases_and_ornn_guard():
+    """Durability deltas, base-stat rounding, Riot typos/aliases recover cleanly; Ornn cards do not leak."""
+    html = """
+    <header class="header-primary"><h2>Champions</h2></header>
+    <div class="white-stone">
+      <h3>Champion Durability Update</h3>
+      <blockquote class="blockquote context">All champions receive the Durability Base Stat Package.</blockquote>
+      <ul>
+        <li>Base Health: +70</li>
+        <li>Health Growth: +14</li>
+      </ul>
+    </div>
+    <div class="white-stone">
+      <h3>Base Stat Cleanup</h3>
+      <blockquote class="blockquote context">Rounding out remaining fractional base stats.</blockquote>
+      <ul><li>Base armor rounded to the nearest whole number.</li></ul>
+    </div>
+    <header class="header-primary"><h2>Items</h2></header>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Duskblade of Drakkthar</h3>
+      <blockquote class="blockquote context">Duskblade has been overshadowed.</blockquote>
+      <div class="attribute-change">Bonus damage: 15% ⇒ 20%</div>
+    </div>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Warmog's Heart</h3>
+      <blockquote class="blockquote context">Warmog's is too strong on support tanks.</blockquote>
+      <div class="attribute-change">Cost: 3100 ⇒ 3300</div>
+    </div>
+    <header class="header-primary"><h2>Ornn Item Upgrades</h2></header>
+    <div class="white-stone">
+      <blockquote class="blockquote context">New Ornn masterwork items!</blockquote>
+      <ul><li>Spear of Shojin: 55 AD</li></ul>
+    </div>
+    """
+    blocks = [
+        _block_lines(
+            "12.10",
+            "champion",
+            "Ahri",
+            [
+                ("Base health", "500", "570", "Base health increased to 570 from 500."),
+                ("Health growth", "82", "96", "Health growth increased to 96 from 82."),
+            ],
+        ),
+        _block_lines(
+            "11.1",
+            "champion",
+            "Rakan",
+            [("Base armor", "32.04", "32", "Base armor reduced to 32 from 32.04.")],
+        ),
+        _block_lines(
+            "13.11",
+            "item",
+            "Duskblade of Draktharr",
+            [("Nightstalker", "15%", "20%", "Bonus damage increased to 20% from 15%.")],
+        ),
+        _block_lines(
+            "14.17",
+            "item",
+            "Warmog's Armor",
+            [("Cost", "3100", "3300", "Cost increased to 3300 from 3100.")],
+        ),
+        _block_lines(
+            "14.1",
+            "item",
+            "Spear of Shojin",
+            [("Attack damage", "60", "55", "Attack damage reduced to 55 from 60.")],
+        ),
+    ]
+    attach(blocks, riot_blocks(html))
+    by_name = {b.name: b.rationale for b in blocks}
+    assert by_name["Ahri"] == "All champions receive the Durability Base Stat Package."
+    assert by_name["Rakan"] == "Rounding out remaining fractional base stats."
+    assert by_name["Duskblade of Draktharr"] == "Duskblade has been overshadowed."
+    assert by_name["Warmog's Armor"] == "Warmog's is too strong on support tanks."
+    assert by_name["Spear of Shojin"] is None
+
+
+def test_v5_own_empty_card_no_sibling_borrow_and_no_cross_section_system_leak():
+    """Empty own cards never borrow sibling prose; system fallback rejects unanchored/cross-section leaks."""
+    html = """
+    <header class="header-primary"><h2>Marksman Items</h2></header>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Statikk Shiv</h3>
+      <blockquote class="blockquote context">Statikk Shiv waveclear tuning.</blockquote>
+      <div class="attribute-change">Total Cost: 2800 gold ⇒ 2600 gold</div>
+      <div class="attribute-change">Critical Strike Chance: 30% ⇒ 25%</div>
+    </div>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Rapid Firecannon</h3>
+      <div class="attribute-change">Total Cost: 2800 gold ⇒ 2600 gold</div>
+      <div class="attribute-change">Critical Strike Chance: 30% ⇒ 25%</div>
+    </div>
+    <header class="header-primary"><h2>Voidgrubs</h2></header>
+    <div class="white-stone">
+      <h3>Voidgrubs</h3>
+      <blockquote class="blockquote context">Brand new residents moving into the Baron pit.</blockquote>
+      <ul><li>Voidgrub stacks grant 25 true damage to structures and 50 health shield against monsters and turrets.</li></ul>
+    </div>
+    <header class="header-primary"><h2>Dragon</h2></header>
+    <div class="white-stone">
+      <h3>Dragon Slayer</h3>
+      <blockquote class="blockquote context">Snowballing in League currently happens very quickly.</blockquote>
+      <ul><li>Infernal Dragon bonus AD and AP: 80 ⇒ 100</li></ul>
+    </div>
+    <header class="header-primary"><h2>Starting Items</h2></header>
+    <div class="patch-change-block white-stone">
+      <h3 class="change-title">Doran's Blade</h3>
+      <blockquote class="blockquote context">Buffing starter items for lane survivability.</blockquote>
+      <div class="attribute-change">Health: 80 ⇒ 100</div>
+    </div>
+    """
+    blocks = [
+        _block_lines(
+            "9.3",
+            "item",
+            "Rapid Firecannon",
+            [
+                ("Total cost", "2800", "2600", "Total cost reduced to 2600 from 2800."),
+                ("Critical strike chance", "30%", "25%", "Critical strike chance reduced to 25% from 30%."),
+            ],
+        ),
+        _block_lines(
+            "14.1",
+            "system",
+            "Combat rules",
+            [
+                (
+                    "Omnivamp",
+                    None,
+                    None,
+                    "Omnivamp grants 25 healing from true damage and 50 healing against monsters, structures, and turrets.",
+                ),
+            ],
+        ),
+        _block_lines(
+            "13.20",
+            "system",
+            "Dragon",
+            [("Dragon: Infernal", "80", "100", "Infernal Dragon bonus increased to 100 from 80.")],
+        ),
+    ]
+    attach(blocks, riot_blocks(html))
+    by_name = {b.name: b.rationale for b in blocks}
+    assert by_name["Rapid Firecannon"] is None
+    assert by_name["Combat rules"] is None
+    assert by_name["Dragon"] == "Snowballing in League currently happens very quickly."
+
+
+_RIOT_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "riot"
+
+
+@pytest.mark.skipif(
+    not ((_RIOT_DIR / "V14.1.html").exists() and (_RIOT_DIR / "V26.01.html").exists()),
+    reason="raw Riot HTML cache not present",
+)
+def test_v5_real_html_v14_1_and_v26_01_system_precision():
+    """Pinned checks against cached V14.1 and V26.01 Riot HTML verify no cross-section contamination."""
+    v14_1_blocks = [
+        _block_lines(
+            "14.1",
+            "system",
+            "Dragon",
+            [
+                (
+                    "Infernal Rift",
+                    None,
+                    None,
+                    "Infernal Dragon terrain embers grant movement speed and adaptive force.",
+                )
+            ],
+        ),
+        _block_lines(
+            "14.1",
+            "system",
+            "Combat rules",
+            [
+                (
+                    "Lethality",
+                    None,
+                    None,
+                    "Lethality now grants 1 flat armor penetration per point at all levels.",
+                )
+            ],
+        ),
+    ]
+    attach(v14_1_blocks, riot_blocks((_RIOT_DIR / "V14.1.html").read_text()))
+    by_14_1 = {b.name: b.rationale for b in v14_1_blocks}
+    assert by_14_1["Dragon"] is not None
+    assert by_14_1["Dragon"].startswith("Given the terrain changes we")
+    assert "\n\n" not in by_14_1["Dragon"]
+    assert by_14_1["Combat rules"] is None
+
+    v26_01_blocks = [
+        _block_lines(
+            "26.01",
+            "system",
+            "Vision",
+            [
+                (
+                    "Faelights",
+                    None,
+                    None,
+                    "Faelight rings empower wards to reveal bonus vision around side lanes.",
+                ),
+                (
+                    "Stealth Ward",
+                    "210",
+                    "170",
+                    "Yellow trinket Stealth Ward cooldown reduced to 170 from 210.",
+                ),
+            ],
+        ),
+        _block_lines(
+            "26.01",
+            "system",
+            "Turrets",
+            [
+                (
+                    "Outer Turrets",
+                    None,
+                    None,
+                    "Outer turret health bar updated with permanent turret plates.",
+                ),
+                ("Inner Turrets", None, None, "T2 and T3 turrets now receive turret plates."),
+            ],
+        ),
+    ]
+    attach(v26_01_blocks, riot_blocks((_RIOT_DIR / "V26.01.html").read_text()))
+    by_26_01 = {b.name: b.rationale for b in v26_01_blocks}
+    assert by_26_01["Vision"] is not None
+    assert by_26_01["Vision"].startswith("Faelights are a new map feature")
+    assert "Faelight's goals are meant to be delivered" in by_26_01["Vision"]
+    assert by_26_01["Turrets"] is not None
+    assert "Demolish" not in by_26_01["Turrets"]

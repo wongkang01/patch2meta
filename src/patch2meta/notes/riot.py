@@ -13,19 +13,40 @@ from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, Tag
 
+from patch2meta.notes.content_match import (
+    extract_delta_specs,
+    extract_pairs,
+    find_rationale_by_content,
+    is_build_path_line,
+    is_rounding_cleanup,
+    is_signpost,
+)
 from patch2meta.schema import ChangeBlock
 
 _MID_PATCH = re.compile(r"mid-?\s*patch|^\d{1,2}/\d{1,2}(?:/\d{2,4})?\b", re.IGNORECASE)
 _SKIP_SECTIONS = re.compile(
-    r"aram|arena|urf|spellbook|nexus blitz|one[- ]for[- ]all|swiftplay|doom bots|brawl|swarm|"
-    r"classic\b|clash|tft|teamfight tactics|skins?\b|chromas?|mythic shop|ranked|patch highlights",
+    r"aram|arena|arurf|urf|ultra rapid fire|spellbook|nexus blitz|one[- ]for[- ]all|swiftplay|"
+    r"doom bots|brawl|swarm|classic\b|clash|tft|teamfight tactics|skins?\b|chromas?|mythic shop|"
+    r"ranked|patch highlights|game modes?|quickplay|mayhem|augments?|anvils?|prismatic items?|"
+    r"guest of honor|practice tool|co-?op vs\.? ai|custom games?",
     re.IGNORECASE,
 )
 _GAME_MODE = re.compile(
-    r"\b(?:aram|arena|arurf|urf|swiftplay|nexus blitz|one[- ]for[- ]all|spellbook|doom bots|brawl|swarm|classic)\b",
+    r"\b(?:aram|arena|arurf|urf|ultra rapid fire|swiftplay|nexus blitz|one[- ]for[- ]all|spellbook|"
+    r"doom bots|brawl|swarm|classic|game modes?|quickplay|mayhem|augments?|anvils?|prismatic items?|"
+    r"guest of honor|practice tool|co-?op vs\.? ai|custom games?)\b",
     re.IGNORECASE,
 )
-_REMOVED_ONLY = re.compile(r"^the following items have been removed\s*:", re.IGNORECASE)
+_REMOVED_ONLY = re.compile(r"^the following (?:items|runes) have been removed\s*:", re.IGNORECASE)
+_BUGFIX_SEC = re.compile(r"bug\s*fix|qol\s+change", re.IGNORECASE)
+_COSMETIC_SEC = re.compile(
+    r"vfx|sfx|icon update|animation update|splash art|skins?|chromas?|mythic content|"
+    r"essence emporium|personalization|hall of legends|honor recall",
+    re.IGNORECASE,
+)
+_SHOP_UI_SEC = re.compile(r"^new item shop$|^in-game shop", re.IGNORECASE)
+_INTRO_BANNER_H3 = re.compile(r"tuning|overview|summary|general|intro", re.IGNORECASE)
+_NESTED_SKIP_H4 = re.compile(r"^(?:Passive|Q|W|E|R)\s*[-–]|^(?:Base Stats|General|Stats)$", re.IGNORECASE)
 # "[NEW] Doran's Bow", "[REWORKED] Statikk Shiv", "new Zeri", "updated Janna"
 _TAG = re.compile(r"^(?:\[[A-Z ]+\]|(?:new|updated|removed|reworked)\b)\s*")
 
@@ -37,6 +58,17 @@ class RiotBlock:
     rationale: str | None
     ability_titles: list[str] = field(default_factory=list)  # ["Passive - Headshot", "Q - ..."]
     from_heading: bool = False  # an h4/group heading entry rather than a titled block
+    entry_kind: str = "titled"
+    parent_heading: str | None = None
+    sec_intro: str | None = None
+    body_text: str = ""
+    body_no_recipe: str = ""
+    raw_pairs: list[tuple[str, str]] = field(default_factory=list)
+    delta_specs: dict[str, float] = field(default_factory=dict)
+    is_rounding_cleanup: bool = False
+    is_bugfix: bool = False
+    is_cosmetic: bool = False
+    is_shop_ui: bool = False
 
 
 def _text(el: Tag) -> str:
@@ -58,7 +90,7 @@ def _is_header_primary_h2(h2: Tag) -> bool:
 
 
 def _prose(el: Tag) -> list[str]:
-    return [p for p in (_text(x) for x in (el.find_all("p") or [el])) if p]
+    return [p for p in (_text(x) for x in (el.find_all("p") or [el])) if p and p != "PLACEHOLDER"]
 
 
 def _is_removed_only(prose: list[str]) -> bool:
@@ -71,44 +103,136 @@ def _split_names(text: str) -> list[str]:
     return [nm.strip() for nm in cleaned.split("/") if nm.strip()]
 
 
-def _multi_h3_blocks(el: Tag, section: str) -> list[RiotBlock]:
+def _extract_body_between(
+    card: Tag, start_el: Tag | None, stop_els: set[int]
+) -> tuple[str, str, list[tuple[str, str]], bool]:
+    """Extract non-blockquote change lines (all and without build-path lines) and old => new pairs."""
+    lines: list[str] = []
+    lines_nr: list[str] = []
+    pairs: list[tuple[str, str]] = []
+    has_change = False
+    started = start_el is None
+    for d in card.descendants:
+        if not isinstance(d, Tag):
+            continue
+        if id(d) in stop_els:
+            if started:
+                break
+            if start_el is not None and id(d) == id(start_el):
+                started = True
+            continue
+        if not started or d.name == "blockquote" or d.find_parent("blockquote"):
+            continue
+        cls = d.get("class") or []
+        txt = ""
+        if d.name == "div" and "attribute-change" in cls or d.name == "li":
+            has_change = True
+            txt = _text(d)
+        elif (
+            d.name == "p"
+            and "summary" not in cls
+            and not d.find_parent("li")
+            and not d.find_parent(lambda t: t.name == "div" and "attribute-change" in (t.get("class") or []))
+        ):
+            txt = _text(d)
+        if txt and txt != "PLACEHOLDER":
+            lines.append(txt)
+            if not is_build_path_line(txt):
+                lines_nr.append(txt)
+            pairs.extend(extract_pairs(txt))
+    return "\n".join(lines), "\n".join(lines_nr), pairs, has_change
+
+
+def _make_block(
+    *,
+    name: str,
+    section: str,
+    rationale: str | None,
+    ability_titles: list[str] | None = None,
+    from_heading: bool = False,
+    entry_kind: str = "titled",
+    parent_heading: str | None = None,
+    sec_intro: str | None = None,
+    body_text: str = "",
+    body_no_recipe: str = "",
+    raw_pairs: list[tuple[str, str]] | None = None,
+    is_bugfix: bool = False,
+    is_cosmetic: bool = False,
+    is_shop_ui: bool = False,
+) -> RiotBlock:
+    return RiotBlock(
+        name=name,
+        section=section,
+        rationale=rationale,
+        ability_titles=ability_titles or [],
+        from_heading=from_heading,
+        entry_kind=entry_kind,
+        parent_heading=parent_heading,
+        sec_intro=sec_intro,
+        body_text=body_text,
+        body_no_recipe=body_no_recipe,
+        raw_pairs=raw_pairs if raw_pairs is not None else [],
+        delta_specs=extract_delta_specs(body_text),
+        is_rounding_cleanup=is_rounding_cleanup(body_text, name, section),
+        is_bugfix=is_bugfix,
+        is_cosmetic=is_cosmetic,
+        is_shop_ui=is_shop_ui,
+    )
+
+
+def _multi_h3_blocks(
+    el: Tag,
+    section: str,
+    *,
+    sec_intro: str | None,
+    is_bugfix: bool,
+    is_cosmetic: bool,
+    is_shop_ui: bool,
+) -> list[RiotBlock]:
     """Split a div.patch-change-block containing multiple h3.change-title entries."""
     out: list[RiotBlock] = []
-    cur_title: str | None = None
-    cur_prose: list[str] = []
-    cur_abilities: list[str] = []
-
-    def flush() -> None:
-        if cur_title is not None:
-            out.append(
-                RiotBlock(
-                    name=_TAG.sub("", cur_title),
-                    section=section,
-                    rationale="\n".join(p for p in cur_prose if p) or None,
-                    ability_titles=cur_abilities,
-                )
-            )
-
-    for child in el.find_all(
-        lambda t: (
-            (t.name == "h3" and "change-title" in (t.get("class") or []))
-            or (t.name == "h4" and "change-detail-title" in (t.get("class") or []))
-            or t.name == "blockquote"
-            or "summary" in (t.get("class") or [])
-        )
-    ):
-        cls = child.get("class") or []
-        if child.name == "h3":
-            flush()
-            cur_title, cur_prose, cur_abilities = _text(child), [], []
-        elif cur_title is not None:
-            if child.name == "h4":
-                cur_abilities.append(_text(child))
-            elif child.name == "blockquote":
-                cur_prose.extend(_prose(child))
-            elif "summary" in cls and (s := _text(child)):
+    titles = el.select("h3.change-title")
+    stop_set = {id(t) for t in titles}
+    for t in titles:
+        cur_prose: list[str] = []
+        cur_abilities: list[str] = []
+        started = False
+        for d in el.descendants:
+            if not isinstance(d, Tag):
+                continue
+            if id(d) in stop_set:
+                if started:
+                    break
+                if id(d) == id(t):
+                    started = True
+                continue
+            if not started:
+                continue
+            cls = d.get("class") or []
+            if d.name == "h4" and "change-detail-title" in cls:
+                cur_abilities.append(_text(d))
+            elif d.name == "blockquote":
+                cur_prose.extend(_prose(d))
+            elif "summary" in cls and (s := _text(d)) and s != "PLACEHOLDER":
                 cur_prose.append(s)
-    flush()
+        body_txt, body_nr, pairs, _ = _extract_body_between(el, t, stop_set)
+        t_name = _TAG.sub("", _text(t))
+        out.append(
+            _make_block(
+                name=t_name,
+                section=section,
+                rationale="\n".join(p for p in cur_prose if p) or None,
+                ability_titles=cur_abilities,
+                entry_kind="multi_h3",
+                sec_intro=None if is_bugfix else sec_intro,
+                body_text=body_txt,
+                body_no_recipe=body_nr,
+                raw_pairs=pairs,
+                is_bugfix=is_bugfix,
+                is_cosmetic=is_cosmetic or bool(_COSMETIC_SEC.search(t_name)),
+                is_shop_ui=is_shop_ui,
+            )
+        )
     return out
 
 
@@ -116,8 +240,9 @@ def riot_blocks(html: str) -> list[RiotBlock]:
     """Patch-day change blocks on a Riot patch notes page, in page order.
 
     Processes card-by-card (div.white-stone / div.patch-change-block) so rationale prose never leaks
-    across cards, handles multi-h3 titled cards, h3/h4 category headers inside grouped cards, and
-    nested game-mode sub-h2 sections, and skips mid-patch/hotfix and removed-items-only callouts.
+    across cards, handles multi-h3 titled cards, h3/h4 category headers inside grouped cards, bare
+    and prose-only cards, nested h4 sub-entries, and nested game-mode sub-h2 sections, and skips
+    mid-patch/hotfix and removed-items-only callouts.
     """
     soup = BeautifulSoup(html, "lxml")
     out: list[RiotBlock] = []
@@ -170,21 +295,70 @@ def riot_blocks(html: str) -> list[RiotBlock]:
         if sec_skip:
             continue
 
+        is_bf = bool(_BUGFIX_SEC.search(section))
+        is_cos = bool(_COSMETIC_SEC.search(section))
+        is_shop = bool(_SHOP_UI_SEC.search(section.strip()))
+
         # 1. Titled patch-change-block (1 or more h3.change-title)
         if _is_change_block(el) and (titles := el.select("h3.change-title")):
             if len(titles) == 1:
-                prose = [_text(s) for s in el.select(".summary")]
+                prose = [s for s in (_text(x) for x in el.select(".summary")) if s and s != "PLACEHOLDER"]
                 prose += [p for q in el.select("blockquote") for p in _prose(q)]
+                own_rat = "\n".join(prose) or None
+                body_txt, body_nr, pairs, _ = _extract_body_between(el, None, set())
+                t_name = _TAG.sub("", _text(titles[0]))
                 out.append(
-                    RiotBlock(
-                        name=_TAG.sub("", _text(titles[0])),
+                    _make_block(
+                        name=t_name,
                         section=section,
-                        rationale="\n".join(p for p in prose if p) or None,
+                        rationale=own_rat,
                         ability_titles=[_text(h) for h in el.select("h4.change-detail-title")],
+                        entry_kind="titled",
+                        sec_intro=None if is_bf else sec_intro,
+                        body_text=body_txt,
+                        body_no_recipe=body_nr,
+                        raw_pairs=pairs,
+                        is_bugfix=is_bf,
+                        is_cosmetic=is_cos or bool(_COSMETIC_SEC.search(t_name)),
+                        is_shop_ui=is_shop,
                     )
                 )
+                h4s = [h for h in el.find_all("h4") if not h.find_parent("blockquote")]
+                stop_set = {id(h) for h in h4s}
+                for h4 in h4s:
+                    h4_txt = _text(h4)
+                    if _NESTED_SKIP_H4.match(h4_txt):
+                        continue
+                    sub_body, sub_nr, sub_pairs, _ = _extract_body_between(el, h4, stop_set)
+                    for nm in _split_names(h4_txt):
+                        out.append(
+                            _make_block(
+                                name=nm,
+                                section=section,
+                                rationale=own_rat,
+                                from_heading=True,
+                                entry_kind="nested_h4_in_titled",
+                                parent_heading=t_name,
+                                sec_intro=None if is_bf else sec_intro,
+                                body_text=sub_body,
+                                body_no_recipe=sub_nr,
+                                raw_pairs=sub_pairs,
+                                is_bugfix=is_bf,
+                                is_cosmetic=is_cos,
+                                is_shop_ui=is_shop,
+                            )
+                        )
             else:
-                out.extend(_multi_h3_blocks(el, section))
+                out.extend(
+                    _multi_h3_blocks(
+                        el,
+                        section,
+                        sec_intro=sec_intro,
+                        is_bugfix=is_bf,
+                        is_cosmetic=is_cos,
+                        is_shop_ui=is_shop,
+                    )
+                )
             continue
 
         nodes = [
@@ -195,21 +369,97 @@ def riot_blocks(html: str) -> list[RiotBlock]:
         card_h3s = [n for n in nodes if n.name == "h3"]
         card_h4s = [n for n in nodes if n.name == "h4"]
 
-        # 2. Intro-only card (no h3/h4): replaces section intro for subsequent bare cards (never concatenates)
+        # 2. Card with no h3/h4: either a section intro / standalone prose card, or a bare change card
         if not card_h3s and not card_h4s:
             bqs = [p for n in nodes for p in _prose(n)]
-            if bqs and not _is_removed_only(bqs):
-                sec_intro = "\n".join(bqs)
+            body_txt, body_nr, pairs, has_ch = _extract_body_between(el, None, set())
+            if not has_ch and not pairs:
+                if bqs and not _is_removed_only(bqs):
+                    bq_str = "\n".join(bqs)
+                    if not is_bf:
+                        sec_intro = bq_str
+                    out.append(
+                        _make_block(
+                            name=section,
+                            section=section,
+                            rationale=None if is_bf else bq_str,
+                            from_heading=True,
+                            entry_kind="prose_card",
+                            body_text=bq_str + ("\n" + body_txt if body_txt else ""),
+                            body_no_recipe=bq_str + ("\n" + body_nr if body_nr else ""),
+                            raw_pairs=extract_pairs(bq_str),
+                            is_bugfix=is_bf,
+                            is_cosmetic=is_cos,
+                            is_shop_ui=is_shop,
+                        )
+                    )
+                continue
+            lead_strong = None
+            first_p = el.find("p")
+            if first_p and not first_p.find_parent(["blockquote", "li"]):
+                st = first_p.find("strong")
+                if st and _text(st) == _text(first_p) and len(_text(st)) <= 80:
+                    lead_strong = _text(st)
+            own_rat = ("\n".join(bqs) if (bqs and not _is_removed_only(bqs)) else None) if not is_bf else None
+            if own_rat and lead_strong is None:
+                sec_intro = own_rat
+            eff_rat = own_rat or (None if is_bf or is_signpost(sec_intro) else sec_intro)
+            out.append(
+                _make_block(
+                    name=lead_strong or section,
+                    section=section,
+                    rationale=eff_rat,
+                    from_heading=True,
+                    entry_kind="bare_card",
+                    parent_heading=section if lead_strong else None,
+                    sec_intro=None if is_bf else sec_intro,
+                    body_text=body_txt,
+                    body_no_recipe=body_nr,
+                    raw_pairs=pairs,
+                    is_bugfix=is_bf,
+                    is_cosmetic=is_cos,
+                    is_shop_ui=is_shop,
+                )
+            )
             continue
 
-        # 3. Card with h3s and/or h4s — strictly scoped to this card
+        # 3. Single-h3 prose-only banner card (no h4, no change lines): sets sec_intro for banner titles
+        body_all, body_nr_all, pairs_all, has_ch_all = _extract_body_between(el, None, set())
+        if len(card_h3s) == 1 and not card_h4s and not has_ch_all and not pairs_all:
+            bqs = [p for n in nodes if n.name == "blockquote" for p in _prose(n)]
+            h3_txt = _text(card_h3s[0])
+            if bqs and not _is_removed_only(bqs):
+                bq_str = "\n".join(bqs)
+                is_banner = bool(_INTRO_BANNER_H3.search(h3_txt))
+                if not is_bf and is_banner:
+                    sec_intro = bq_str
+                for nm in _split_names(h3_txt):
+                    out.append(
+                        _make_block(
+                            name=nm,
+                            section=section,
+                            rationale=None if is_bf else bq_str,
+                            from_heading=is_banner,
+                            entry_kind="prose_card" if is_banner else "untitled_h3",
+                            parent_heading=section,
+                            body_text=bq_str + ("\n" + body_all if body_all else ""),
+                            body_no_recipe=bq_str + ("\n" + body_nr_all if body_nr_all else ""),
+                            raw_pairs=extract_pairs(bq_str),
+                            is_bugfix=is_bf,
+                            is_cosmetic=is_cos or bool(_COSMETIC_SEC.search(nm)),
+                            is_shop_ui=is_shop,
+                        )
+                    )
+            continue
+
+        # 4. Card with h3s and/or h4s — strictly scoped to this card
         card_intro: list[str] = []
-        items: list[tuple[str, set[str], str, list[str]]] = []
+        items: list[tuple[Tag, str, set[str], str, list[str]]] = []
         for n in nodes:
             if n.name in ("h3", "h4"):
-                items.append((n.name, set(n.get("class") or []), _text(n), []))
+                items.append((n, n.name, set(n.get("class") or []), _text(n), []))
             elif items:
-                items[-1][3].extend(_prose(n))
+                items[-1][4].extend(_prose(n))
             else:
                 card_intro.extend(_prose(n))
         card_intro_str = "\n".join(card_intro) or None
@@ -217,11 +467,11 @@ def riot_blocks(html: str) -> list[RiotBlock]:
         # Structural group-h4 detection: a non-ability-title h4 with a blockquote followed (before
         # the next h3 or non-ability-title h4-with-bq) by at least one bare h4 sets group prose.
         is_h4_group = [False] * len(items)
-        for i, (tag, cls, _, bqs) in enumerate(items):
+        for i, (_, tag, cls, _, bqs) in enumerate(items):
             if tag != "h4" or not bqs or "ability-title" in cls:
                 continue
             for j in range(i + 1, len(items)):
-                jtag, jcls, _, jbqs = items[j]
+                _, jtag, jcls, _, jbqs = items[j]
                 if jtag == "h3":
                     break
                 if jbqs:
@@ -231,29 +481,47 @@ def riot_blocks(html: str) -> list[RiotBlock]:
                 is_h4_group[i] = True
                 break
 
+        stop_set = {id(it[0]) for it in items}
         h3_prose: str | None = None
         seen_h3 = False
+        cur_h3_txt: str | None = None
         h4_group_prose: str | None = None
-        for i, (tag, cls, txt, bqs) in enumerate(items):
+        for i, (node, tag, cls, txt, bqs) in enumerate(items):
+            sub_body, sub_nr, sub_pairs, _ = _extract_body_between(el, node, stop_set)
             if tag == "h3":
                 h3_own = "\n".join(bqs) or None
                 h3_child = None
                 if not h3_own and "ability-title" not in cls and card_h4s:
                     child_bqs = []
                     for j in range(i + 1, len(items)):
-                        if items[j][0] == "h3":
+                        if items[j][1] == "h3":
                             break
-                        child_bqs.extend(items[j][3])
+                        child_bqs.extend(items[j][4])
                     h3_child = "\n".join(child_bqs) or None
                 h3_rat = h3_own or h3_child or card_intro_str or sec_intro
                 # Emit entity h3s (e.g. V25.10 items, V9.1 runes, V9.23 Rift Herald, V11.13 Galeforce)
                 is_entity_h3 = (not card_h4s) or ("ability-title" in cls)
                 for nm in _split_names(txt):
                     out.append(
-                        RiotBlock(name=nm, section=section, rationale=h3_rat, from_heading=not is_entity_h3)
+                        _make_block(
+                            name=nm,
+                            section=section,
+                            rationale=h3_rat,
+                            from_heading=not is_entity_h3,
+                            entry_kind="untitled_h3",
+                            parent_heading=section,
+                            sec_intro=None if is_bf else sec_intro,
+                            body_text=sub_body,
+                            body_no_recipe=sub_nr,
+                            raw_pairs=sub_pairs,
+                            is_bugfix=is_bf,
+                            is_cosmetic=is_cos or bool(_COSMETIC_SEC.search(nm)),
+                            is_shop_ui=is_shop,
+                        )
                     )
                 if "ability-title" not in cls:
                     seen_h3 = True
+                    cur_h3_txt = txt
                     h3_prose = h3_own
                     h4_group_prose = None
                 continue
@@ -272,18 +540,48 @@ def riot_blocks(html: str) -> list[RiotBlock]:
                 else:
                     rat = card_intro_str or sec_intro
             for nm in _split_names(txt):
-                out.append(RiotBlock(name=nm, section=section, rationale=rat, from_heading=True))
+                out.append(
+                    _make_block(
+                        name=nm,
+                        section=section,
+                        rationale=rat,
+                        from_heading=True,
+                        entry_kind="untitled_h4",
+                        parent_heading=cur_h3_txt or section,
+                        sec_intro=None if is_bf else sec_intro,
+                        body_text=sub_body,
+                        body_no_recipe=sub_nr,
+                        raw_pairs=sub_pairs,
+                        is_bugfix=is_bf,
+                        is_cosmetic=is_cos or bool(_COSMETIC_SEC.search(nm)),
+                        is_shop_ui=is_shop,
+                    )
+                )
 
     deduped: list[RiotBlock] = []
     for b in out:  # some pages (13.17) repeat every block
-        if not any((o.name, o.section) == (b.name, b.section) for o in deduped):
+        if b.entry_kind in ("bare_card", "prose_card"):
+            sig = (b.name, b.section, b.entry_kind, b.rationale, b.body_text)
+            if not any((o.name, o.section, o.entry_kind, o.rationale, o.body_text) == sig for o in deduped):
+                deduped.append(b)
+        elif not any((o.name, o.section, o.entry_kind) == (b.name, b.section, b.entry_kind) for o in deduped):
             deduped.append(b)
     return deduped
 
 
-_ALIASES = {"nunuwillump": "nunu", "nunuandwillump": "nunu"}
+_ALIASES = {
+    "nunuwillump": "nunu",
+    "nunuandwillump": "nunu",
+    "kledskaarl": "kled",
+    "sunfirecape": "sunfireaegis",
+    "warmogsheart": "warmogsarmor",
+    "bloodline": "legendbloodline",
+    "biscuitdelivery": "totalbiscuitofeverlastingwill",
+    "sweepinglens": "oraclelens",
+}
 _KIND_SECTION = {"champion": "champion", "item": "item", "rune": "rune"}
 _LOOSE_SUFFIX = re.compile(r"^(?:s|\s*(?:line\b|[(/&-].*))$", re.IGNORECASE)
+_PRIMARY_SKIP_KINDS = frozenset({"nested_h4_in_titled", "bare_card", "prose_card"})
 
 
 def key(name: str) -> str:
@@ -313,10 +611,11 @@ def _find(block: ChangeBlock, riot: list[RiotBlock]) -> RiotBlock | None:
     k = key(block.name)
     if not k:
         return None
-    exact = [r for r in riot if key(r.name) == k]
+    primary = [r for r in riot if r.entry_kind not in _PRIMARY_SKIP_KINDS]
+    exact = [r for r in primary if key(r.name) == k]
     loose = [
         r
-        for r in riot
+        for r in primary
         if not r.from_heading  # h4/group headings are often topics ("Rift Herald Fight"), match them exactly
         and _loose_ok(block.name, r.name)
     ]
@@ -348,11 +647,16 @@ def attach(blocks: list[ChangeBlock], riot: list[RiotBlock]) -> list[RiotBlock]:
     used: set[int] = set()
     for b in blocks:
         r = _find(b, riot)
-        if r is None:
-            continue
-        used.add(id(r))
-        b.rationale = r.rationale
-        for line in b.lines:
-            if line.ability:
-                line.ability = _ability_label(line.ability, r.ability_titles)
+        if r is not None:
+            used.add(id(r))
+            b.rationale = r.rationale
+            for line in b.lines:
+                if line.ability:
+                    line.ability = _ability_label(line.ability, r.ability_titles)
+        if b.gameplay and b.rationale is None:
+            rat, matched = find_rationale_by_content(b, riot, key, own_match=r)
+            if rat is not None:
+                b.rationale = rat
+                for m in matched:
+                    used.add(id(m))
     return [r for r in riot if id(r) not in used and not r.from_heading]
