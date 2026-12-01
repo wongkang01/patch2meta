@@ -8,12 +8,18 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 |---|---|---|---|---|---|---|
 | `changes.jsonl` | v3 | 2026-11-22 | 9,075 blocks | `e5e3d6cfac95` | 1 | `ChangeBlock` |
 | `changes_sample.csv` | v3 | 2026-11-22 | 150 blocks | `f84ac5b80ebd` | 1 | gameplay `ChangeBlock`s for hand labelling |
+| `human_labels.jsonl` | v1 | 2026-12-01 | 100 blocks | `c49acbf7a4c1` | 5 | `BlockLabel`, `labeller="human"`, from `changes_sample.csv` |
+| `llm_zeroshot.csv` | v1 | 2026-12-01 | 5,838 rows, 34 patches | `4edb891aa801` | 5 | `Prediction`, zero-shot Qwen/Qwen3-8B-AWQ |
 
 Patches 9.1 to 26.23 (192 patches).
 Rebuild with `uv run python -m patch2meta.notes.build` after fetching `data/raw/`.
 
+`human_labels.jsonl` is the hand-labelled reference for the LLM labels; it cannot be rebuilt (working copy: `data/labels/human.jsonl`).
+`llm_zeroshot.csv`: patches 25.10 to 26.22 after Qwen3's release (cutoff 2025-04-29), 26.15 missing; champions the model left out are 0. Rebuild with `patch2meta.baselines.llm_zeroshot` (see `notebooks/zeroshot_colab.ipynb`).
+
 ## History
 
+- 2026-12-01: added `human_labels.jsonl` v1 and `llm_zeroshot.csv` v1.
 - v3, 2026-11-22: `rel_change` is (new - old) / |old| and null when old and new are not the same kind of value; 26.01 `gs` values parsed; units from `key=%` shown in `old`, `new` and `raw`.
 - v2, 2026-11-20: added `tag` and `gameplay`; system blocks use 31 fixed names; rationale for 12.10 and 14.1; the sample draws only gameplay blocks.
 - v1, 2026-11-19: first build. Copies of v1 and v2 were shared by hand; switch to this version.
