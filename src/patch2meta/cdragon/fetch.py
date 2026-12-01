@@ -163,15 +163,32 @@ def is_champion(row: dict) -> bool:
     return 0 < row["id"] < 1000
 
 
+def previous_cached(folder: str) -> Path | None:
+    """The latest cached version before `folder` that has a champion list."""
+    earlier = [p for p in RAW.iterdir() if p.is_dir() and re.fullmatch(r"\d+\.\d+", p.name)]
+    earlier = [p for p in earlier if vkey(p.name) < vkey(folder) and (p / "summary.json.gz").exists()]
+    return max(earlier, key=lambda p: vkey(p.name)) if earlier else None
+
+
 def fetch_version(client: httpx.Client, folder: str) -> tuple[int, int]:
+    """Fetch one version. Some versions (e.g. 11.7) have game data but no client data on CDragon:
+    their champion list and descriptions then come from the previous cached version, marked with
+    "client_from", while the numbers still come from this version's game data."""
     d = RAW / folder
     d.mkdir(parents=True, exist_ok=True)
     sp = d / "summary.json.gz"
+    prev = previous_cached(folder)
     if sp.exists():
         summary = read_gz(sp)
     else:
         rows = get(client, f"{BASE}/{folder}/{CLIENT}/champion-summary.json")
-        summary = [{k: x[k] for k in ("id", "name", "alias")} for x in rows if is_champion(x)]
+        if rows is None:
+            if prev is None:
+                raise RuntimeError(f"{folder}: no champion list and no earlier version to borrow it from")
+            print(f"  {folder}: no client data on CDragon, borrowing champion list from {prev.name}")
+            summary = read_gz(prev / "summary.json.gz")
+        else:
+            summary = [{k: x[k] for k in ("id", "name", "alias")} for x in rows if is_champion(x)]
         write_gz(sp, summary)
     fetched = missing = 0
     for ch in summary:
@@ -179,15 +196,20 @@ def fetch_version(client: httpx.Client, folder: str) -> tuple[int, int]:
         if path.exists():
             continue
         c = get(client, f"{BASE}/{folder}/{CLIENT}/champions/{ch['id']}.json")
+        client_from = folder
+        trimmed = trim_client(c) if c is not None else None
+        if trimmed is None and prev is not None and (prev / path.name).exists():
+            trimmed, client_from = read_gz(prev / path.name)["client"], prev.name
         a = ch["alias"].lower()
         b = get(client, f"{BASE}/{folder}/game/data/characters/{a}/{a}.bin.json")
-        if c is None or b is None:
+        if trimmed is None or b is None:
             missing += 1
-            print(f"  {folder} {ch['alias']}: client {c is not None}, game {b is not None}")
+            print(f"  {folder} {ch['alias']}: client {trimmed is not None}, game {b is not None}")
         write_gz(
             path,
             {
-                "client": trim_client(c) if c is not None else None,
+                "client": trimmed,
+                "client_from": client_from,
                 "game": trim_game(ch["alias"], b) if b is not None else None,
             },
         )
@@ -214,10 +236,18 @@ def main() -> None:
             if args.stop:
                 folders = [f for f in folders if vkey(f) <= vkey(args.stop)]
         print(f"{len(folders)} versions to check")
+        failed = []
         for folder in folders:
             t = time.time()
-            fetched, missing = fetch_version(client, folder)
+            try:
+                fetched, missing = fetch_version(client, folder)
+            except (RuntimeError, OSError, ValueError, KeyError, TypeError, httpx.HTTPError) as e:
+                # keep going overnight; a rerun retries this version
+                failed.append(folder)
+                print(f"{folder}: FAILED {type(e).__name__}: {e}", flush=True)
+                continue
             print(f"{folder}: fetched {fetched}, missing {missing}, {time.time() - t:.0f}s", flush=True)
+        print(f"done; failed versions: {failed or 'none'}", flush=True)
 
 
 if __name__ == "__main__":
