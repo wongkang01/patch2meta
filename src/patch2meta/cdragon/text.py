@@ -7,6 +7,8 @@ One AbilityText row per kept pro patch from 10.1 on, per champion, per slot (P, 
           - later, @Name@ placeholders come from the game data: the spell's DataValues, or its
             mSpellCalculations, rendered as "35/60/85 (+50% AP)"
           Placeholders that cannot be resolved become "?"; tags are stripped.
+A blank `text` (CDragon ships a few, e.g. every passive in 10.12) is filled from `detail`, else from the
+same ability in the previous patch.
 
 Usage: uv run python -m patch2meta.cdragon.text
 """
@@ -259,7 +261,8 @@ def main() -> None:
     versions = pd.read_csv(RAW / "versions.csv", dtype=str).set_index("patch")["folder"]
     pm = pd.read_csv(PATCH_MAP, dtype=str)
     kept = [p for p in pm.loc[pm["kept"] == "True", "patch"] if p in versions.index]
-    n = 0
+    n = filled = 0
+    last: dict[tuple[str, str], str] = {}  # (champion, slot) -> text of the latest patch written
     cache: dict[str, list[dict]] = {}  # folder -> rows, reused by patches sharing a folder
     with OUT.open("w", encoding="utf-8", newline="\n") as f:
         for patch in kept:
@@ -273,9 +276,17 @@ def main() -> None:
                         rows += [r.model_dump() for r in champion_rows(patch, json.load(g))]
                 cache = {folder: rows}
             for r in cache[folder]:
-                f.write(json.dumps({**r, "patch": patch}, ensure_ascii=False) + "\n")
+                r = {**r, "patch": patch}
+                key = (r["champion"], r["slot"])
+                if not r["text"].strip():
+                    # a few versions ship blank descriptions (every passive in 10.12): use the rendered
+                    # tooltip, else the same ability's text from the previous patch
+                    r["text"] = r["detail"] or last.get(key, "")
+                    filled += 1
+                last[key] = r["text"]
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 n += 1
-    print(f"wrote {n} rows for {len(kept)} patches to {OUT}")
+    print(f"wrote {n} rows for {len(kept)} patches to {OUT}; {filled} blank descriptions filled")
 
 
 if __name__ == "__main__":

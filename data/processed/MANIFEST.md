@@ -19,6 +19,7 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 | `block_labels.jsonl` | v1 | 2026-12-01 | 9,175 rows | `08eabc549f56` | 5 | `BlockLabel`: one per block (Qwen/Qwen3-8B-AWQ or rule) plus 100 `human` |
 | `human_labels.jsonl` | v1 | 2026-12-01 | 100 blocks | `e211ebd262a2` | 5 | `BlockLabel`, `labeller="human"`, from `changes_sample.csv` |
 | `llm_zeroshot.csv` | v1 | 2026-12-01 | 5,838 rows, 34 patches | `4edb891aa801` | 5 | `Prediction`, zero-shot Qwen/Qwen3-8B-AWQ |
+| `ability_text.jsonl` | v1 | 2026-12-02 | 126,010 rows (25,202 champion-patches, 155 patches) | `1c0e1a0c9f1d` | 3 | `AbilityText` |
 
 Patches 9.1 to 26.23 (192 patches).
 Rebuild with `uv run python -m patch2meta.notes.build` after fetching `data/raw/`.
@@ -28,9 +29,11 @@ Person 2's files are built from `data/raw/pro/` (`pro download`) with `uv run py
 `block_labels.jsonl`: 6,445 gameplay blocks labelled by Qwen/Qwen3-8B-AWQ (run `Qwen_Qwen3-8B-AWQ-v1`, `notebooks/labels_colab.ipynb`), 2,630 blocks with no gameplay line by rule (`labeller="rule"`), and the 100 human rows; pick rows by `labeller`. Agreement with the human labels: change type 0.88 (kappa 0.85), intent 0.64 (kappa 0.51). Rebuild with `patch2meta.labels.write --run Qwen_Qwen3-8B-AWQ-v1`.
 `human_labels.jsonl` is the hand-labelled reference for the LLM labels; it cannot be rebuilt (working copy: `data/labels/human.jsonl`).
 `llm_zeroshot.csv`: patches 25.10 to 26.22 after Qwen3's release (cutoff 2025-04-29), 26.15 missing; champions the model left out are 0. Rebuild with `patch2meta.baselines.llm_zeroshot` (see `notebooks/zeroshot_colab.ipynb`).
+`ability_text.jsonl`: every kept pro patch from 10.1 on (client version from `patch_map.csv`), every champion, slots P, Q, W, E and R; covers 100% of the label and `prepatch_stats` rows from 10.1 on. `text` is the plain description (no numbers); `detail` is the tooltip with per-rank numbers filled in, `null` for passives and for the 310 spell rows with no tooltip template; unresolved numbers are `?` (spells fully resolved: 62% in 10.x, 76-84% from 11.x on). CDragon has no client data for 11.7, so its descriptions are 11.6's (numbers are 11.7's). Rebuild with `uv run python -m patch2meta.cdragon.fetch` (cache in `data/raw/cdragon/`, about 8 hours) and `uv run python -m patch2meta.cdragon.text`.
 
 ## History
 
+- `ability_text.jsonl` v1, 2026-12-02: first build from CommunityDragon.
 - `changes.jsonl` v5, 2026-12-01: added `notes/content_match.py` fallback and `notes/riot.py` parser extensions (empty titled blocks inheriting non-signpost `sec_intro`, bare/prose cards, nested `h4`s, `old => new` numeric pairs, universal stat-delta & rounding cleanup rules, sub-entity/fuzzy/alias matching, own-card sibling-borrowing guard, and same-section page-order system sub-card concatenation); recovers 712 missing rationales (gameplay coverage 4,592 -> 5,304 of 6,445; 0 v4 rationale changes, 0 gameplay/key changes). Note: `human_labels.jsonl` v1 and `block_labels.jsonl` v1 were generated before v4/v5 rationale updates and should be refreshed on v5 before final agreement/model runs.
 - `changes.jsonl` v4, 2026-12-01: fixed `notes/riot.py` grouped-card rationale leakage (`div.white-stone` scoping, `h4` category headers, multi-`h3.change-title` splitting, unhandled `h3` headings, removed-items callout & Classic/sub-`h2` skip, tightened loose prefix matching); 386/386 confirmed audit errors fixed (zero gameplay/key changes).
 - Pro data v2, 2026-12-01: applied `docs/checks/fearless-fix.patch` (hard/reset/soft Fearless detection; +3,295 Fearless games in `games.parquet`), populated `riot_url` (192/194 rows) in `patch_map.csv` from `data/raw/patches.jsonl`, and rebuilt `labels.parquet` and `prepatch_stats.parquet` (`data/private/labels_test.parquet` unchanged).
