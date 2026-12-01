@@ -33,13 +33,17 @@ from patch2meta.schema import Prediction
 OUT = Path("data/predictions/llm_zeroshot.csv")
 CACHE = Path("data/baselines/cache")
 
-SYSTEM = """You forecast professional League of Legends drafts. Presence is the share of pro games in which a \
-champion is picked or banned. You get the patch notes that pro play is about to move to, and each champion's \
-statistics on the previous pro patch. Predict, for every champion in the table, the change in presence from \
-the previous pro patch to this one (a number between -1 and 1, usually within ±0.3). Think about direct \
-buffs and nerfs, item, rune and objective changes that help or hurt champions, champions that gain when a \
-rival or counter is nerfed, and regression for champions whose presence just jumped. Most champions move \
-little; give every champion in the table a prediction, using its name exactly as written."""
+# The prompt lives in zeroshot_prompt.txt: a system part and a user template filled per patch.
+PROMPT = Path(__file__).with_name("zeroshot_prompt.txt")
+
+
+def load_prompt() -> tuple[str, str]:
+    text = PROMPT.read_text(encoding="utf-8")
+    system, user = text.split("=== user ===\n")
+    return system.removeprefix("=== system ===\n").rstrip("\n"), user.rstrip("\n")
+
+
+SYSTEM, USER = load_prompt()
 
 
 def schema(champions: list[str]) -> dict:
@@ -126,9 +130,12 @@ def main() -> None:
             continue
         blocks = [b for r in riot for b in by_patch.get(r, [])]
         notes = "\n\n".join(render(b, max_lines=40) for b in blocks)
-        user = (
-            f"Pro play moves from patch {p.prev_patch} to patch {p.patch}. Patch notes for {', '.join(riot)}:\n\n"
-            f"{notes}\n\nChampion statistics on patch {p.prev_patch}:\n\n{champion_table(s)}"
+        user = USER.format(
+            prev_patch=p.prev_patch,
+            patch=p.patch,
+            riot_patches=", ".join(riot),
+            notes=notes,
+            champion_table=champion_table(s),
         )
         champs[p.patch] = sorted(s.champion)
         jobs.append((p.patch, llm.Job(f"p_{p.patch.replace('.', '_')}", SYSTEM, user)))
