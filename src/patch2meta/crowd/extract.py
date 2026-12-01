@@ -55,6 +55,38 @@ def schema(champions: list[str]) -> dict:
     }
 
 
+def keyed_schema(champions: list[str]) -> dict:
+    """vLLM: calls keyed by champion, so each champion appears at most once and the answer is bounded.
+    With the list schema a small model kept listing champions, repeating them, until it hit max_tokens."""
+    count = {"type": "integer", "minimum": 0}
+    item = {
+        "type": "object",
+        "properties": {"winner": count, "loser": count},
+        "required": ["winner", "loser"],
+        "additionalProperties": False,
+    }
+    return {
+        "type": "object",
+        "properties": {
+            "calls": {
+                "type": "object",
+                "properties": {c: item for c in champions},
+                "additionalProperties": False,
+            }
+        },
+        "required": ["calls"],
+        "additionalProperties": False,
+    }
+
+
+def calls(output: dict) -> list[dict]:
+    """The calls as a list of {champion, winner, loser}, from either schema; champions judged by no comment
+    are dropped."""
+    c = output["calls"]
+    rows = [{"champion": k, **v} for k, v in c.items()] if isinstance(c, dict) else c
+    return [r for r in rows if r["winner"] or r["loser"]]
+
+
 def thread_text(t: dict, max_comments: int) -> tuple[str, int]:
     cs = [json.loads(x) for x in (RAW / "comments" / f"{t['id']}.jsonl").read_text().splitlines()]
     cs = [
@@ -83,7 +115,7 @@ def main() -> None:
     ap.add_argument(
         "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
     )
-    ap.add_argument("--max-tokens", type=int, default=4000, help="vllm: output tokens per thread")
+    ap.add_argument("--max-tokens", type=int, default=6000, help="vllm: output tokens per thread")
     ap.add_argument("--workers", type=int, default=2, help="vllm: threads sent at once")
     ap.add_argument("--effort", default="low", help="anthropic only")
     ap.add_argument("--max-comments", type=int, default=250)
@@ -121,7 +153,7 @@ def main() -> None:
     if args.backend == "vllm":
         results = llm.run_openai(
             jobs,
-            schema(champions),
+            keyed_schema(champions),
             cache,
             model=args.model,
             base_url=args.base_url,
@@ -143,7 +175,7 @@ def main() -> None:
                 "thread": t["id"],
                 "title": t["title"],
                 "n_comments": n_comments[t["id"]],
-                "calls": r["calls"],
+                "calls": calls(r),
             }
             f.write(json.dumps(row) + "\n")
     print(f"wrote {out}; {len(jobs) - len(results)} threads missing (rerun to retry)")

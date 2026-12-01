@@ -8,7 +8,7 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 |---|---|---|---|---|---|---|
 | `changes.jsonl` | v3 | 2026-11-22 | 9,075 blocks | `e5e3d6cfac95` | 1 | `ChangeBlock` |
 | `changes_sample.csv` | v3 | 2026-11-22 | 150 blocks | `f84ac5b80ebd` | 1 | gameplay `ChangeBlock`s for hand labelling |
-| `human_labels.jsonl` | v1 | 2026-12-01 | 100 blocks | `c49acbf7a4c1` | 5 | `BlockLabel`, `labeller="human"`, from `changes_sample.csv` |
+| `human_labels.jsonl` | v1 | 2026-12-01 | 100 blocks | `e211ebd262a2` | 5 | `BlockLabel`, `labeller="human"`, from `changes_sample.csv` |
 | `llm_zeroshot.csv` | v1 | 2026-12-01 | 5,838 rows, 34 patches | `4edb891aa801` | 5 | `Prediction`, zero-shot Qwen/Qwen3-8B-AWQ |
 
 Patches 9.1 to 26.23 (192 patches).

@@ -36,11 +36,11 @@
 {"block_id": "26.11:rune:Deathfire Touch", "change_type": "rune", "intent": "shift", "labeller": "human", "confidence": null}
 {"block_id": "26.09:rune:Arcane Comet", "change_type": "rune", "intent": "shift", "labeller": "human", "confidence": null}
 {"block_id": "9.12:champion:Amumu", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
-{"block_id": "13.22:system:Vision", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "13.22:system:Vision", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
 {"block_id": "14.23:system:Map", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
-{"block_id": "10.4:system:Combat rules", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
-{"block_id": "25.S1.3:system:Combat rules", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
-{"block_id": "9.2:system:Smite", "change_type": "bug_fix", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "10.4:system:Combat rules", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "25.S1.3:system:Combat rules", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "9.2:system:Smite", "change_type": "map_objective", "intent": "nerf", "labeller": "human", "confidence": null}
 {"block_id": "25.16:champion:Brand", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "11.2:champion:Azir", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "12.10:system:Baron Nashor", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
@@ -51,12 +51,12 @@
 {"block_id": "12.14:rune:Scorch", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "12.10:rune:Summon Aery", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
 {"block_id": "10.18:champion:Anivia", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
-{"block_id": "10.14:system:Ghost", "change_type": "bug_fix", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.14:system:Ghost", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "9.1:rune:Shield Bash", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "10.4:champion:Singed", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
 {"block_id": "13.20:rune:Press the Attack", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
-{"block_id": "11.6:system:Teleport", "change_type": "bug_fix", "intent": "buff", "labeller": "human", "confidence": null}
-{"block_id": "10.12:system:Ghost", "change_type": "bug_fix", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.6:system:Teleport", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.12:system:Ghost", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "25.09:champion:Annie", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "12.16:champion:Draven", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
 {"block_id": "26.09:item:Voltaic Cyclosword", "change_type": "item", "intent": "unclear", "labeller": "human", "confidence": null}
@@ -76,7 +76,7 @@
 {"block_id": "10.25:item:Hailblade", "change_type": "item", "intent": "shift", "labeller": "human", "confidence": null}
 {"block_id": "9.1:champion:Sivir", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "25.23:rune:Jack of All Trades", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
-{"block_id": "11.6:system:Smite", "change_type": "bug_fix", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.6:system:Smite", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "10.23:rune:Time Warp Tonic", "change_type": "rune", "intent": "fix_qol", "labeller": "human", "confidence": null}
 {"block_id": "13.11:item:Duskblade of Draktharr", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
 {"block_id": "13.16:champion:Nidalee", "change_type": "mechanic", "intent": "buff", "labeller": "human", "confidence": null}
