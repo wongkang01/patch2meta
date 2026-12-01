@@ -13,11 +13,16 @@ Order of work (docs/tasks/person-5-labels-baselines-demo.md):
 
 Usage: uv run python -m patch2meta.labels.llm --scope sample|all [--tag v1] [--model claude-opus-5-5]
        [--direct] [--dry-run]
+Free Qwen3 on a Google Colab T4 GPU: notebooks/labels_colab.ipynb serves Qwen/Qwen3-8B-AWQ with vLLM and runs
+  --backend vllm --scope sample --labels-dir <Drive folder>
+With vllm, groups are smaller (5 blocks) and the schema lists each block of the group with the types its kind
+allows, so an 8B model cannot drop, repeat or misspell a block. Output: <labels-dir>/<model>-<tag>.jsonl, e.g. Qwen_Qwen3-8B-AWQ-v1.jsonl.
 """
 
 import argparse
 import csv
 import hashlib
+from pathlib import Path
 
 from patch2meta import llm
 from patch2meta.labels.blocks import (
@@ -55,6 +60,51 @@ SCHEMA = {
 }
 
 
+def group_schema(group: list[ChangeBlock]) -> dict:
+    """For the vllm backend: one entry per block of the group, keyed by its block_id, each with only the change
+    types allowed for its kind (as in labels.human), so a small model cannot skip, repeat or misname a block."""
+    entry = SCHEMA["properties"]["labels"]["items"]["properties"]
+
+    def one(b: ChangeBlock) -> dict:
+        types = sorted(t.value for t in ALLOWED[b.kind])
+        return {
+            "type": "object",
+            "properties": {
+                "change_type": {"type": "string", "enum": types},
+                "intent": entry["intent"],
+                "confidence": entry["confidence"],
+            },
+            "required": ["change_type", "intent", "confidence"],
+            "additionalProperties": False,
+        }
+
+    labels = {
+        "type": "object",
+        "properties": {b.block_id: one(b) for b in group},
+        "required": [b.block_id for b in group],
+        "additionalProperties": False,
+    }
+    return {
+        "type": "object",
+        "properties": {"labels": labels},
+        "required": ["labels"],
+        "additionalProperties": False,
+    }
+
+
+def entries(output: dict) -> list[dict]:
+    """The labels of one reply as a list: Anthropic replies with a list, vllm with an object keyed by block_id."""
+    labels = output["labels"]
+    if isinstance(labels, dict):
+        return [{"block_id": k, **v} for k, v in labels.items()]
+    return labels
+
+
+def safe(model: str) -> str:
+    """The model id as a file name: Qwen/Qwen3-8B-AWQ -> Qwen_Qwen3-8B-AWQ."""
+    return model.replace("/", "_").replace(":", "_")
+
+
 def system_prompt() -> str:
     return (
         "You label League of Legends patch-note blocks for a research dataset. Each block is one heading in "
@@ -83,12 +133,18 @@ def chunk_id(ids: list[str]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scope", choices=["sample", "all"], required=True)
-    ap.add_argument("--model", default=llm.DEFAULT_MODEL)
+    ap.add_argument("--backend", choices=["anthropic", "vllm"], default="anthropic")
+    ap.add_argument("--model", help="anthropic: default claude-opus-5-5; vllm: default Qwen/Qwen3-8B-AWQ")
+    ap.add_argument(
+        "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
+    )
+    ap.add_argument("--max-tokens", type=int, default=3000, help="vllm: output tokens per group")
+    ap.add_argument("--labels-dir", type=Path, default=LABELS, help="where the labels and the cache go")
     ap.add_argument(
         "--tag", default="v1", help="names this prompt version; change it after editing the guideline"
     )
     ap.add_argument("--effort", default="low")
-    ap.add_argument("--per-request", type=int, default=20)
+    ap.add_argument("--per-request", type=int, help="blocks per request (default 20, vllm 5)")
     ap.add_argument("--llm-all", action="store_true", help="also send blocks with no gameplay line")
     ap.add_argument(
         "--direct", action="store_true", help="plain API calls instead of a batch (2x price, fast)"
@@ -97,10 +153,13 @@ def main() -> None:
         "--dry-run", action="store_true", help="print the cost estimate and one prompt, send nothing"
     )
     args = ap.parse_args()
+    vllm = args.backend == "vllm"
+    args.model = args.model or ("Qwen/Qwen3-8B-AWQ" if vllm else llm.DEFAULT_MODEL)
+    args.per_request = args.per_request or (5 if vllm else 20)
 
-    run = f"{args.model}-{args.tag}"
-    cache = LABELS / "cache" / f"{run}.jsonl"
-    out = LABELS / f"{run}.jsonl"
+    run = f"{safe(args.model)}-{args.tag}"
+    cache = args.labels_dir / "cache" / f"{run}.jsonl"
+    out = args.labels_dir / f"{run}.jsonl"
 
     blocks = load_blocks()
     if args.scope == "sample":
@@ -113,23 +172,27 @@ def main() -> None:
     ruled = {lab.block_id for lab in rules}
     send = [b for b in blocks if b.block_id not in ruled]
 
-    labelled = {lab["block_id"] for o in llm.load_cache(cache).values() for lab in o["labels"]}
+    labelled = {lab["block_id"] for o in llm.load_cache(cache).values() for lab in entries(o)}
     todo = [b for b in send if b.block_id not in labelled]
     system = system_prompt()
-    jobs = []
+    jobs, schemas = [], {}
     for i in range(0, len(todo), args.per_request):
         group = todo[i : i + args.per_request]
+        ids = [b.block_id for b in group]
         user = f"Label these {len(group)} blocks.\n\n" + "\n\n".join(render(b) for b in group)
-        jobs.append(llm.Job(chunk_id([b.block_id for b in group]), system, user))
+        jobs.append(llm.Job(chunk_id(ids), system, user))
+        schemas[jobs[-1].custom_id] = group_schema(group)
 
     print(
         f"{len(blocks)} blocks: {len(rules)} rule-labelled, {len(send) - len(todo)} already labelled, "
         f"{len(todo)} to send"
     )
-    print(
-        "estimate:",
-        llm.estimate(jobs, args.model, out_tokens=args.per_request * 60 + 1500, batch=not args.direct),
-    )
+    print(f"{len(jobs)} requests of up to {args.per_request} blocks")
+    if not vllm:
+        print(
+            "estimate:",
+            llm.estimate(jobs, args.model, out_tokens=args.per_request * 60 + 1500, batch=not args.direct),
+        )
     if args.dry_run:
         if jobs:
             print(
@@ -140,12 +203,22 @@ def main() -> None:
             )
         return
 
-    results = llm.run(jobs, SCHEMA, cache, model=args.model, effort=args.effort, batch=not args.direct)
+    if vllm:
+        results = llm.run_openai(
+            jobs,
+            schemas.__getitem__,
+            cache,
+            model=args.model,
+            base_url=args.base_url,
+            max_tokens=args.max_tokens,
+        )
+    else:
+        results = llm.run(jobs, SCHEMA, cache, model=args.model, effort=args.effort, batch=not args.direct)
 
     got: dict[str, BlockLabel] = {lab.block_id: lab for lab in read_labels(out) if lab.labeller == args.model}
     bad_kind = unknown = 0
     for o in results.values():
-        for r in o["labels"]:
+        for r in entries(o):
             if r["block_id"] not in by_id:
                 unknown += 1
                 continue

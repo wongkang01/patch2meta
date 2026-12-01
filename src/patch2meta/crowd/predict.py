@@ -6,6 +6,7 @@ patch matters for the Spearman metric. Every champion in prepatch_stats.parquet 
 one judged it). Searched patches with no preview thread get no rows, since the crowd said nothing about them.
 
 Usage: uv run python -m patch2meta.crowd.predict [--pro-dir data/processed] [--model claude-opus-5-5]
+  (Qwen on Colab: --model Qwen/Qwen3-8B-AWQ, with calls_Qwen_Qwen3-8B-AWQ.jsonl copied into data/crowd/)
 Writes data/predictions/crowd.csv.
 """
 
@@ -18,6 +19,7 @@ import pandas as pd
 
 from patch2meta import llm
 from patch2meta.crowd.extract import OUT as CALLS_DIR
+from patch2meta.crowd.extract import safe
 from patch2meta.crowd.fetch import RAW
 from patch2meta.schema import Prediction
 
@@ -28,11 +30,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
     ap.add_argument("--model", default=llm.DEFAULT_MODEL)
+    ap.add_argument("--calls-dir", type=Path, default=CALLS_DIR, help="where calls_<model>.jsonl is")
+    ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
 
     pm = pd.read_csv(args.pro_dir / "patch_map.csv", dtype={"patch": str, "prev_patch": str})
     stats = pd.read_parquet(args.pro_dir / "prepatch_stats.parquet", columns=["patch", "champion"])
-    rows = [json.loads(x) for x in (CALLS_DIR / f"calls_{args.model}.jsonl").read_text().splitlines()]
+    rows = [
+        json.loads(x) for x in (args.calls_dir / f"calls_{safe(args.model)}.jsonl").read_text().splitlines()
+    ]
 
     searched = {json.loads(x)["patch"] for x in (RAW / "threads.jsonl").read_text().splitlines()}
     net: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
@@ -62,10 +68,10 @@ def main() -> None:
             ).model_dump()
             for c in champs
         ]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(preds)
-    df.to_csv(OUT, index=False)
-    print(f"wrote {len(df)} rows for {df.patch.nunique() if len(df) else 0} patches to {OUT}")
+    df.to_csv(args.out, index=False)
+    print(f"wrote {len(df)} rows for {df.patch.nunique() if len(df) else 0} patches to {args.out}")
     if skipped:
         print(f"no preview thread for {len(skipped)} kept patches, left out: {', '.join(skipped)}")
 

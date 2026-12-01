@@ -7,6 +7,9 @@ are restricted to the names in prepatch_stats.parquet, so they match the label f
 
 Writes data/crowd/calls_<model>.jsonl (local): one row per thread with its calls.
 Usage: uv run python -m patch2meta.crowd.extract [--pro-dir data/processed] [--dry-run] [--direct]
+Free Qwen3 on a Google Colab T4 GPU: notebooks/crowd_colab.ipynb serves Qwen/Qwen3-8B-AWQ with vLLM and runs
+  --backend vllm --model Qwen/Qwen3-8B-AWQ --out-dir <Drive folder>
+The longest thread is ~20k tokens with 250 comments, well inside Qwen3's 40,960-token context.
 """
 
 import argparse
@@ -67,15 +70,28 @@ def thread_text(t: dict, max_comments: int) -> tuple[str, int]:
     return "\n".join(parts), len(cs)
 
 
+def safe(model: str) -> str:
+    """The model id as a file name: Qwen/Qwen3-8B-AWQ -> Qwen_Qwen3-8B-AWQ."""
+    return model.replace("/", "_").replace(":", "_")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
-    ap.add_argument("--model", default=llm.DEFAULT_MODEL)
-    ap.add_argument("--effort", default="low")
+    ap.add_argument("--backend", choices=["anthropic", "vllm"], default="anthropic")
+    ap.add_argument("--model", help="anthropic: default claude-opus-5-5; vllm: default Qwen/Qwen3-8B-AWQ")
+    ap.add_argument(
+        "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
+    )
+    ap.add_argument("--max-tokens", type=int, default=4000, help="vllm: output tokens per thread")
+    ap.add_argument("--workers", type=int, default=2, help="vllm: threads sent at once")
+    ap.add_argument("--effort", default="low", help="anthropic only")
     ap.add_argument("--max-comments", type=int, default=250)
-    ap.add_argument("--direct", action="store_true")
+    ap.add_argument("--direct", action="store_true", help="anthropic only: no batch")
+    ap.add_argument("--out-dir", type=Path, default=OUT, help="where calls_<model>.jsonl and the cache go")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    args.model = args.model or ("Qwen/Qwen3-8B-AWQ" if args.backend == "vllm" else llm.DEFAULT_MODEL)
 
     champions = sorted(
         pd.read_parquet(args.pro_dir / "prepatch_stats.parquet", columns=["champion"]).champion.unique()
@@ -89,20 +105,34 @@ def main() -> None:
         n_comments[t["id"]] = n
         jobs.append(llm.Job(f"t_{t['id']}", system, text))
 
-    cache = OUT / "cache" / f"{args.model}.jsonl"
+    cache = args.out_dir / "cache" / f"{safe(args.model)}.jsonl"
     done = llm.load_cache(cache)
     todo = [j for j in jobs if j.custom_id not in done]
     print(f"{len(threads)} threads, {len(todo)} to send")
-    print("estimate:", llm.estimate(todo, args.model, out_tokens=2500, batch=not args.direct))
+    longest = max((len(j.system) + len(j.user) for j in jobs), default=0) / 3.5
+    print(f"longest prompt ~{longest:,.0f} tokens")
+    if args.backend == "anthropic":
+        print("estimate:", llm.estimate(todo, args.model, out_tokens=2500, batch=not args.direct))
     if args.dry_run:
         if todo:
             print("\n--- first thread ---\n" + todo[0].user[:3000])
         return
 
-    results = llm.run(
-        jobs, schema(champions), cache, model=args.model, effort=args.effort, batch=not args.direct
-    )
-    out = OUT / f"calls_{args.model}.jsonl"
+    if args.backend == "vllm":
+        results = llm.run_openai(
+            jobs,
+            schema(champions),
+            cache,
+            model=args.model,
+            base_url=args.base_url,
+            max_tokens=args.max_tokens,
+            workers=args.workers,
+        )
+    else:
+        results = llm.run(
+            jobs, schema(champions), cache, model=args.model, effort=args.effort, batch=not args.direct
+        )
+    out = args.out_dir / f"calls_{safe(args.model)}.jsonl"
     with out.open("w") as f:
         for t in threads:
             r = results.get(f"t_{t['id']}")
