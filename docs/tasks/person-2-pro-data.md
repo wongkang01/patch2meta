@@ -1,51 +1,27 @@
-# Person 2: pro data and evaluation
+# Person 2: pro data extensions and shared evaluation
 
-You build the target every model predicts, and the one piece of code that scores them all.
+Your core pro pipeline (`games.parquet`, `labels.parquet`, `prepatch_stats.parquet`, `relation_graph.parquet`, `draft.parquet`, `patch_map.csv`, `eval/`, tests) is merged into `main`, with `fearless-fix.patch` applied and `riot_url` populated in data v2.
 
-## Links
+See `docs/analysis-plan.md` for all locked data and evaluation choices.
 
-- gptilt pro games (Leaguepedia): https://huggingface.co/datasets/gptilt/lol-esports-matches
-- Oracle's Elixir: https://oracleselixir.com/tools/downloads
-- Leaguepedia pick-and-ban tables (draft order): https://lol.fandom.com/wiki/Special:CargoTables
+## Next Steps
 
-## Steps
-
-1. Load gptilt games from 2019 to 2026.
-2. Map each game to a patch ID: the wiki title without the leading "V" ("9.22", "25.S1.1", "26.21").
-   The game client calls 26.x patches 16.x; map those too.
-   Use `data/raw/patches.jsonl` from person 1 for the full patch list.
-3. Keep patches with at least 100 pro games.
-   For each, `prev_patch` is the previous kept patch.
-4. Per champion per patch: presence = (picks + bans) / games, then `delta_presence = presence - prev_presence`.
-   Include every champion seen in pro play on either patch.
-5. Fearless draft: flag each tournament's format and store the share of Fearless games per patch in `fearless_share`.
-6. `changed`: true when `changes.jsonl` has a block for the champion with `gameplay` true (bug-fix and cosmetic-only blocks do not count).
-7. Write `data/processed/labels.parquet` as `ChampionPatch` rows.
-8. Relation graph from the same games: partners (same team), counters (opposite teams, same role) and substitutes (same role), with counts as weights.
-9. Check whether draft order is available (Leaguepedia or Oracle's Elixir).
-   If it is, tell the team; it allows a second target on pick order.
-
-## Evaluation code (`src/patch2meta/eval/`)
-
-Every model writes `data/predictions/<model>.csv` (`Prediction` rows), and your code scores them all.
-
-- Mean within-patch Spearman between predicted and realised Δpresence, for changed, unchanged and all champions.
-- Rank correlation within buffs and within nerfs, top-10 riser and faller precision, inverse-variance-weighted MAE.
-- Broken down by change type (from `block_labels.jsonl`) and by Fearless vs standard.
-- Noise ceiling: bootstrap games within each patch.
-- Confidence intervals: bootstrap patches.
-- Splits: train 2019 to 2024, dev 2025, test 2026 (26.01 to 26.20).
-  The test split must only run when the team agrees to score it, once, after the freeze.
-
-Write a "no change" predictions file (all zeros) first so the harness can be tested before any model exists.
-
-## Targets
-
-- Nov 19: `labels.parquet` and the patch mapping
-- Nov 20: eval harness running on the no-change baseline
-- Nov 22: relation graph
-- Nov 23: model freeze
+1. **Rolling-origin (expanding-window) CV in `src/patch2meta/eval/`:**
+   - Add expanding-window folds over 2019–2025 (~150 patches, leaving 2026 untouched) so Persons 3 and 4 can select models and ablations with adequate statistical power instead of tuning on 24 dev patches alone.
+2. **Secondary target (`Δpriority` from `draft.parquet`):**
+   - Define fixed slot weights ordered by **draft position** (not map side, per B2) and expose `Δpriority` labels and scoring in `eval/`.
+   - Include a breakdown noting 2026's red-side first-pick rule change as a shift specific to `Δpriority`.
+3. **Eval-only sensitivity scorers (rescoring frozen predictions without retraining):**
+   - **A4 (Fearless Game-1-only):** Add a CLI option to rescore any model's frozen predictions against `--fearless-games first` labels.
+   - **D1 (Major-league / tier-weighted):** Add secondary evaluation against major-league-only (or tier-weighted) labels alongside the all-tournament default.
+4. **C4 disabled / pro-illegal champions stratum:**
+   - Compile disabled/illegal champions across *all* splits from Riot's public disable notices using a fixed, reproducible rule, and score them as a separate stratum like `new_champion`.
+5. **Post-hoc analysis utilities in `eval/`:**
+   - Residualized **Riot intent vs. pro adoption** analysis (conditioned on `prev_presence` or the mean-reversion residual so it is not confounded by regression to the mean).
+   - Multi-seed variance aggregation reported alongside patch bootstrap CIs and noise-ceiling framing.
+6. **Single test-run stewardship & prospective scoring:**
+   - Own the single `--split test --i-agree-to-score-test` run after the team freeze, plus scoring for accumulated prospective patches (`26.23+`).
 
 ## Who waits on you
 
-Everyone needs `labels.parquet`; person 3 needs the relation graph; persons 3 to 5 need the eval harness.
+Persons 3 and 4 need the rolling-origin CV harness and `Δpriority` target; the whole team uses the A4/D1 sensitivity scorers and final test table.

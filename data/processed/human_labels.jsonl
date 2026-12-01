@@ -1,0 +1,100 @@
+{"block_id": "11.18:rune:Predator", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.15:item:Mercurial Scimitar", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.1:system:Bounties", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "26.04:champion:Kassadin", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "14.2:rune:Rune Shard", "change_type": "rune", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "10.25:champion:Twitch", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "13.17:system:Dragon", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "9.21:champion:Ivern", "change_type": "mechanic", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "26.01:system:Vision", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "11.20:item:Guardian Angel", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "12.14:item:Staff of Flowing Water", "change_type": "item", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "25.23:champion:Kai'Sa", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "11.11:champion:Lee Sin", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "9.9:rune:Ghost Poro", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.13:system:Smite", "change_type": "map_objective", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "9.23:system:Map", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "25.09:item:Gunmetal Greaves", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.5:item:Hullbreaker", "change_type": "item", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "11.23:rune:Glacial Augment", "change_type": "rune", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "9.2:item:Sunfire Cape", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "25.S1.3:system:Dragon", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "26.01:item:Noonquiver", "change_type": "item", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "25.S1.3:rune:Last Stand", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.18:system:Ignite", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "12.20:champion:Gwen", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.10:system:Jungle camps", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "14.19:item:Glacial Buckler", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "25.05:item:Rod of Ages", "change_type": "item", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "10.13:champion:Yorick", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "10.7:rune:Conditioning", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "14.15:item:Void Staff", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.14:champion:Seraphine", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "11.13:rune:Nimbus Cloak", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "14.4:rune:Legend: Alacrity", "change_type": "rune", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "14.1:system:Rift Herald", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "26.11:rune:Deathfire Touch", "change_type": "rune", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "26.09:rune:Arcane Comet", "change_type": "rune", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "9.12:champion:Amumu", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "13.22:system:Vision", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "14.23:system:Map", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "10.4:system:Combat rules", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "25.S1.3:system:Combat rules", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "9.2:system:Smite", "change_type": "map_objective", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "25.16:champion:Brand", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.2:champion:Azir", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.10:system:Baron Nashor", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "13.10:item:Immortal Shieldbow", "change_type": "item", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "12.4:item:Knight's Vow", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.23:item:Aegis of the Legion", "change_type": "item", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "25.17:item:Profane Hydra", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.14:rune:Scorch", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.10:rune:Summon Aery", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "10.18:champion:Anivia", "change_type": "bug_fix", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "10.14:system:Ghost", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "9.1:rune:Shield Bash", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.4:champion:Singed", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "13.20:rune:Press the Attack", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "11.6:system:Teleport", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.12:system:Ghost", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "25.09:champion:Annie", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.16:champion:Draven", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "26.09:item:Voltaic Cyclosword", "change_type": "item", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "13.17:rune:Future's Market", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "13.3:rune:Overheal", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "14.1:item:Spear of Shojin", "change_type": "item", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "14.15:champion:Yasuo", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "12.14:rune:Sudden Impact", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "26.17:item:Stormrazor", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "26.01:item:Zeke's Convergence", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.2:item:Sunfire Aegis", "change_type": "item", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "13.21:champion:Bel'Veth", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "26.01:system:Rift Herald", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "14.19:item:Forbidden Idol", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "14.5:item:Sunfire Aegis", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "9.23:system:Turrets", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.25:item:Hailblade", "change_type": "item", "intent": "shift", "labeller": "human", "confidence": null}
+{"block_id": "9.1:champion:Sivir", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "25.23:rune:Jack of All Trades", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.6:system:Smite", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "10.23:rune:Time Warp Tonic", "change_type": "rune", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "13.11:item:Duskblade of Draktharr", "change_type": "item", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "13.16:champion:Nidalee", "change_type": "mechanic", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "9.23:system:Rift Herald", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "9.7:item:The Dark Seal", "change_type": "item", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "9.9:rune:Aftershock", "change_type": "rune", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "12.3:system:Dragon", "change_type": "map_objective", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "13.18:champion:Kayn", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "9.23:rune:Fleet Footwork", "change_type": "rune", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.20:system:Jungle camps", "change_type": "map_objective", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "11.1:champion:Rakan", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "9.23:item:Banshee's Veil", "change_type": "item", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "9.1:system:Turrets", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "10.21:rune:Nimbus Cloak", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "25.10:champion:Fiddlesticks", "change_type": "number_tweak", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "12.10:champion:Nunu", "change_type": "number_tweak", "intent": "unclear", "labeller": "human", "confidence": null}
+{"block_id": "14.23:system:Bounties", "change_type": "map_objective", "intent": "buff", "labeller": "human", "confidence": null}
+{"block_id": "11.23:item:Lost Chapter", "change_type": "item", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "12.10:rune:Guardian", "change_type": "rune", "intent": "nerf", "labeller": "human", "confidence": null}
+{"block_id": "13.14:system:Jungle camps", "change_type": "map_objective", "intent": "fix_qol", "labeller": "human", "confidence": null}
+{"block_id": "26.03:champion:Draven", "change_type": "number_tweak", "intent": "buff", "labeller": "human", "confidence": null}
