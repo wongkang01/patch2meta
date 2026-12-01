@@ -139,6 +139,9 @@ def main() -> None:
         "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
     )
     ap.add_argument("--max-tokens", type=int, default=3000, help="vllm: output tokens per group")
+    ap.add_argument(
+        "--workers", type=int, default=1, help="vllm: requests sent at once (the server batches them)"
+    )
     ap.add_argument("--labels-dir", type=Path, default=LABELS, help="where the labels and the cache go")
     ap.add_argument(
         "--tag", default="v1", help="names this prompt version; change it after editing the guideline"
@@ -211,6 +214,7 @@ def main() -> None:
             model=args.model,
             base_url=args.base_url,
             max_tokens=args.max_tokens,
+            workers=args.workers,
         )
     else:
         results = llm.run(jobs, SCHEMA, cache, model=args.model, effort=args.effort, batch=not args.direct)
