@@ -8,11 +8,11 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 |---|---|---|---|---|---|---|
 | `changes.jsonl` | v3 | 2026-11-22 | 9,075 blocks | `e5e3d6cfac95` | 1 | `ChangeBlock` |
 | `changes_sample.csv` | v3 | 2026-11-22 | 150 blocks | `f84ac5b80ebd` | 1 | gameplay `ChangeBlock`s for hand labelling |
-| `labels.parquet` | v1 | 2026-11-22 | 24,349 rows (train and dev) | `0923cc468a3a` | 2 | `ChampionPatch` |
-| `prepatch_stats.parquet` | v1 | 2026-11-22 | 27,797 rows | `bae0a41e5a72` | 2 | `PrePatchStats` |
+| `labels.parquet` | v2 | 2026-12-01 | 24,349 rows (train and dev) | `eada3f5c57f7` | 2 | `ChampionPatch` |
+| `prepatch_stats.parquet` | v2 | 2026-12-01 | 27,797 rows | `190f5b348c71` | 2 | `PrePatchStats` |
 | `relation_graph.parquet` | v1 | 2026-11-22 | 1,826,684 edges | `a4de2257f6d2` | 2 | `RelationEdge` |
-| `patch_map.csv` | v1 | 2026-11-22 | 194 patches | `f15ee007fddc` | 2 | `PatchMapRow` |
-| `games.parquet` | v1 | 2026-11-22 | 109,095 games | `0c01830801ee` | 2 | games table (`pro/games.py`) |
+| `patch_map.csv` | v2 | 2026-12-01 | 194 patches (192 with `riot_url`) | `0368bc719f6f` | 2 | `PatchMapRow` |
+| `games.parquet` | v2 | 2026-12-01 | 109,095 games (26,872 Fearless) | `ae55ae108ca6` | 2 | games table (`pro/games.py`) |
 | `draft.parquet` | v1 | 2026-11-22 | 1,752,880 draft actions | `b2fcf41f0785` | 2 | draft order (`pro/draft.py`) |
 | `variants/comparison.json` | v1 | 2026-11-22 | 9 builds | `9b2b68b5af79` | 2 | data-choice comparison, train and dev only (`pro/variants.py`) |
 | `data/private/labels_test.parquet` | v1 | 2026-11-22 | 3,275 rows (test) | `61f30f20edd9` | 2 | `ChampionPatch` |
@@ -29,6 +29,7 @@ Person 2's files are built from `data/raw/pro/` (`pro download`) with `uv run py
 
 ## History
 
+- Pro data v2, 2026-12-01: applied `docs/checks/fearless-fix.patch` (hard/reset/soft Fearless detection; +3,295 Fearless games in `games.parquet`), populated `riot_url` (192/194 rows) in `patch_map.csv` from `data/raw/patches.jsonl`, and rebuilt `labels.parquet` and `prepatch_stats.parquet` (`data/private/labels_test.parquet` unchanged).
 - 2026-12-01: added `human_labels.jsonl` v1 and `llm_zeroshot.csv` v1.
 - Person 2's test labels v1, 2026-11-22: `data/private/labels_test.parquet` committed; score it only in the single test run after the freeze.
 - Person 2's files v1, 2026-11-22: first commit of the labels, inputs, graph, patch map, games, draft order and the data-choice comparison.
