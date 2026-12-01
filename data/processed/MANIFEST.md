@@ -16,21 +16,25 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 | `draft.parquet` | v1 | 2026-11-22 | 1,752,880 draft actions | `b2fcf41f0785` | 2 | draft order (`pro/draft.py`) |
 | `variants/comparison.json` | v1 | 2026-11-22 | 9 builds | `9b2b68b5af79` | 2 | data-choice comparison, train and dev only (`pro/variants.py`) |
 | `data/private/labels_test.parquet` | v1 | 2026-11-22 | 3,275 rows (test) | `61f30f20edd9` | 2 | `ChampionPatch` |
-| `block_labels.jsonl` | v1 | 2026-12-01 | 9,175 rows | `08eabc549f56` | 5 | `BlockLabel`: one per block (Qwen/Qwen3-8B-AWQ or rule) plus 100 `human` |
+| `block_labels.jsonl` | v2 | 2026-12-02 | 9,175 rows | `6de3f9cad11d` | 5 | `BlockLabel`: one per block (qwen/qwen3-32b or rule) plus 100 `human` |
 | `human_labels.jsonl` | v1 | 2026-12-01 | 100 blocks | `e211ebd262a2` | 5 | `BlockLabel`, `labeller="human"`, from `changes_sample.csv` |
-| `llm_zeroshot.csv` | v1 | 2026-12-01 | 5,838 rows, 34 patches | `4edb891aa801` | 5 | `Prediction`, zero-shot Qwen/Qwen3-8B-AWQ |
+| `llm_zeroshot.csv` | v2 | 2026-12-02 | 6,011 rows, 35 patches | `72e5aaa3a70c` | 5 | `Prediction`, zero-shot qwen/qwen3-32b |
+| `crowd.csv` | v1 | 2026-12-02 | 7,195 rows, 42 patches | `ecc20b9ebe9a` | 5 | `Prediction`, Reddit preview-thread calls extracted by qwen/qwen3-32b |
 
 Patches 9.1 to 26.23 (192 patches).
 Rebuild with `uv run python -m patch2meta.notes.build` after fetching `data/raw/`.
 Person 2's files are built from `data/raw/pro/` (`pro download`) with `uv run python -m patch2meta.pro build`, `pro draft` and `pro variants`.
 `labels.parquet` v1 uses `changes.jsonl` v3. The 2026 test labels are in `data/private/labels_test.parquet` (last row); score them only in the single test run after the freeze.
 
-`block_labels.jsonl`: 6,445 gameplay blocks labelled by Qwen/Qwen3-8B-AWQ (run `Qwen_Qwen3-8B-AWQ-v1`, `notebooks/labels_colab.ipynb`), 2,630 blocks with no gameplay line by rule (`labeller="rule"`), and the 100 human rows; pick rows by `labeller`. Agreement with the human labels: change type 0.88 (kappa 0.85), intent 0.64 (kappa 0.51). Rebuild with `patch2meta.labels.write --run Qwen_Qwen3-8B-AWQ-v1`.
+`block_labels.jsonl`: built on `changes.jsonl` v5. 6,445 gameplay blocks labelled by qwen/qwen3-32b via OpenRouter (run `qwen_qwen3-32b-v1`, `patch2meta.labels.llm --backend openrouter --scope all --workers 8`, 10 blocks per request, about US$0.26), 2,630 blocks with no gameplay line by rule (`labeller="rule"`), and the 100 human rows; pick rows by `labeller`. Agreement with `human_labels.jsonl` (`e211ebd262a2`): change type 0.95 (kappa 0.94), intent 0.69 (kappa 0.58). Rebuild with `patch2meta.labels.write --run qwen_qwen3-32b-v1`.
 `human_labels.jsonl` is the hand-labelled reference for the LLM labels; it cannot be rebuilt (working copy: `data/labels/human.jsonl`).
-`llm_zeroshot.csv`: patches 25.10 to 26.22 after Qwen3's release (cutoff 2025-04-29), 26.15 missing; champions the model left out are 0. Rebuild with `patch2meta.baselines.llm_zeroshot` (see `notebooks/zeroshot_colab.ipynb`).
+`llm_zeroshot.csv`: qwen/qwen3-32b via OpenRouter on `changes.jsonl` v5, patches 25.10 to 26.22 after Qwen3's release (cutoff 2025-04-29, so only these are leak-free); champions the model left out are 0. About US$0.06. Rebuild with `patch2meta.baselines.llm_zeroshot --cutoff 2025-04-29 --model qwen/qwen3-32b --max-tokens 8000`.
+`crowd.csv`: 109 r/leagueoflegends preview threads (Arctic Shift, comments before the cut), winner/loser calls per champion extracted by qwen/qwen3-32b via OpenRouter (about US$0.13); a repeated champion counts once and alphabetical runs of single-call padding are dropped (`crowd/extract.py`). pred_delta_presence = (winner - loser calls) / comments read, so only the order within a patch is meaningful. 26.01 has no preview thread. Rebuild with `patch2meta.crowd.extract --backend openrouter` then `patch2meta.crowd.predict --model qwen/qwen3-32b`.
 
 ## History
 
+- 2026-12-02: `llm_zeroshot.csv` v2 (qwen/qwen3-32b on v5 notes, all 35 patches; v1 was Qwen3-8B-AWQ on v3 notes without 26.15) and `crowd.csv` v1 added.
+- `block_labels.jsonl` v2, 2026-12-02: relabelled every gameplay block on `changes.jsonl` v5 with qwen/qwen3-32b via OpenRouter (v1: Qwen3-8B-AWQ on v3 notes); agreement with the human labels up from 0.88 / 0.64 to 0.95 / 0.69 (type / intent).
 - `changes.jsonl` v5, 2026-12-01: added `notes/content_match.py` fallback and `notes/riot.py` parser extensions (empty titled blocks inheriting non-signpost `sec_intro`, bare/prose cards, nested `h4`s, `old => new` numeric pairs, universal stat-delta & rounding cleanup rules, sub-entity/fuzzy/alias matching, own-card sibling-borrowing guard, and same-section page-order system sub-card concatenation); recovers 712 missing rationales (gameplay coverage 4,592 -> 5,304 of 6,445; 0 v4 rationale changes, 0 gameplay/key changes). Note: `human_labels.jsonl` v1 and `block_labels.jsonl` v1 were generated before v4/v5 rationale updates and should be refreshed on v5 before final agreement/model runs.
 - `changes.jsonl` v4, 2026-12-01: fixed `notes/riot.py` grouped-card rationale leakage (`div.white-stone` scoping, `h4` category headers, multi-`h3.change-title` splitting, unhandled `h3` headings, removed-items callout & Classic/sub-`h2` skip, tightened loose prefix matching); 386/386 confirmed audit errors fixed (zero gameplay/key changes).
 - Pro data v2, 2026-12-01: applied `docs/checks/fearless-fix.patch` (hard/reset/soft Fearless detection; +3,295 Fearless games in `games.parquet`), populated `riot_url` (192/194 rows) in `patch_map.csv` from `data/raw/patches.jsonl`, and rebuilt `labels.parquet` and `prepatch_stats.parquet` (`data/private/labels_test.parquet` unchanged).
