@@ -6,8 +6,8 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 
 | File | Version | Built | Rows | SHA-256 (first 12) | Producer | Contract |
 |---|---|---|---|---|---|---|
-| `changes.jsonl` | v3 | 2026-11-22 | 9,075 blocks | `e5e3d6cfac95` | 1 | `ChangeBlock` |
-| `changes_sample.csv` | v3 | 2026-11-22 | 150 blocks | `f84ac5b80ebd` | 1 | gameplay `ChangeBlock`s for hand labelling |
+| `changes.jsonl` | v4 | 2026-12-01 | 9,075 blocks | `9b5a61194a1e` | 1 | `ChangeBlock` |
+| `changes_sample.csv` | v4 | 2026-12-01 | 150 blocks | `2069a95da509` | 1 | gameplay `ChangeBlock`s for hand labelling |
 | `labels.parquet` | v2 | 2026-12-01 | 24,349 rows (train and dev) | `eada3f5c57f7` | 2 | `ChampionPatch` |
 | `prepatch_stats.parquet` | v2 | 2026-12-01 | 27,797 rows | `190f5b348c71` | 2 | `PrePatchStats` |
 | `relation_graph.parquet` | v1 | 2026-11-22 | 1,826,684 edges | `a4de2257f6d2` | 2 | `RelationEdge` |
@@ -29,6 +29,7 @@ Person 2's files are built from `data/raw/pro/` (`pro download`) with `uv run py
 
 ## History
 
+- `changes.jsonl` v4, 2026-12-01: fixed `notes/riot.py` grouped-card rationale leakage (`div.white-stone` scoping, `h4` category headers, multi-`h3.change-title` splitting, unhandled `h3` headings, removed-items callout & Classic/sub-`h2` skip, tightened loose prefix matching); 386/386 confirmed audit errors fixed (zero gameplay/key changes).
 - Pro data v2, 2026-12-01: applied `docs/checks/fearless-fix.patch` (hard/reset/soft Fearless detection; +3,295 Fearless games in `games.parquet`), populated `riot_url` (192/194 rows) in `patch_map.csv` from `data/raw/patches.jsonl`, and rebuilt `labels.parquet` and `prepatch_stats.parquet` (`data/private/labels_test.parquet` unchanged).
 - 2026-12-01: added `human_labels.jsonl` v1 and `llm_zeroshot.csv` v1.
 - Person 2's test labels v1, 2026-11-22: `data/private/labels_test.parquet` committed; score it only in the single test run after the freeze.
