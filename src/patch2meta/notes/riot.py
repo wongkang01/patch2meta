@@ -654,7 +654,7 @@ def attach(blocks: list[ChangeBlock], riot: list[RiotBlock]) -> list[RiotBlock]:
                 if line.ability:
                     line.ability = _ability_label(line.ability, r.ability_titles)
         if b.gameplay and b.rationale is None:
-            rat, matched = find_rationale_by_content(b, riot, key)
+            rat, matched = find_rationale_by_content(b, riot, key, own_match=r)
             if rat is not None:
                 b.rationale = rat
                 for m in matched:

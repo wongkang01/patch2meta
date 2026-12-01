@@ -38,7 +38,7 @@ _ENTITY_SECTION_RE = re.compile(
     r"^(?:champions|items|runes|epic items|mythic items|legendary items|new items|updated items|"
     r"updated legendary items|new legendary items|legendary items balance changes|other items|"
     r"removed items|basic, starter & support items|fighter and diver items|mage items|"
-    r"tank items|tank and support tank items|marksmen items|enchanter items|lethality items|"
+    r"tank items|tank and support tank items|marksman items|marksmen items|enchanter items|lethality items|"
     r"support items|starting items|ap assassin items|assassin items|new and updated items|"
     r"critical strike item changes)$",
     re.IGNORECASE,
@@ -80,7 +80,7 @@ _PAIRED_ITEMS = [
     frozenset({"spellthiefsedge", "frostfang", "shardoftrueice"}),
     frozenset({"spectralsickle", "harrowingcrescent", "blackmistscythe"}),
     frozenset({"relicshield", "targonsbuckler", "bulwarkofthemountain"}),
-    frozenset({"steelshoulderguards", "runesteelspaulders", "pauldrongsofwhiterock"}),
+    frozenset({"steelshoulderguards", "runesteelspaulders", "pauldronsofwhiterock"}),
 ]
 _STOPWORDS = {
     "the", "and", "for", "that", "this", "with", "from", "into", "now", "are", "was", "were",
@@ -440,12 +440,8 @@ def _score(b: ChangeBlock, e: RiotBlock, key_fn) -> dict:
         ksub = key_fn(sub)
         sub_stems = _tokenize_words(sub)
         if (
-            ksub
-            and kh
-            and (ksub == kh or (len(ksub) >= 5 and (ksub in kh or (len(kh) >= 5 and kh in ksub))))
-            or len(sub_stems) >= 2
-            and (sub_stems <= h_stems or sub_stems <= s_stems)
-        ):
+            ksub and kh and (ksub == kh or (len(ksub) >= 5 and (ksub in kh or (len(kh) >= 5 and kh in ksub))))
+        ) or (len(sub_stems) >= 2 and (sub_stems <= h_stems or sub_stems <= s_stems)):
             sub_heading_hits.append(sub)
 
     b_norm = _norm_quotes(b.name).lower()
@@ -623,15 +619,6 @@ def _evaluate(b: ChangeBlock, e: RiotBlock, sc: dict, key_fn) -> tuple[int, str]
         if sc["kw_count"] >= 1 and non_ent_sec:
             return 77, "named_in_group_section"
 
-    if b.kind == "system" and sc["dist_nums"] >= 2 and sc["kw_count"] >= 3:
-        return 75, "system_nums_kw"
-    if (
-        b.kind == "system"
-        and sc["kw_count"] >= 6
-        and e.entry_kind in ("bare_card", "untitled_h3", "untitled_h4")
-    ):
-        return 72, "system_high_kw"
-
     return 0, ""
 
 
@@ -644,27 +631,41 @@ def _effective_rationale(e: RiotBlock) -> str | None:
 
 
 def find_rationale_by_content(
-    b: ChangeBlock, riot: list[RiotBlock], key_fn
+    b: ChangeBlock,
+    riot: list[RiotBlock],
+    key_fn,
+    own_match: RiotBlock | None = None,
 ) -> tuple[str | None, list[RiotBlock]]:
     """Recover rationale prose for a gameplay ChangeBlock whose name match failed or had no prose.
 
     Returns (rationale_text_or_None, matched_RiotBlocks). For merged system blocks that cleanly
-    match multiple distinct Riot sub-cards (e.g., 26.01 Vision, 11.10 Jungle camps, 25.S1.3 Dragon),
-    distinct rationales are concatenated with a blank line.
+    match multiple distinct Riot sub-cards in the same section (e.g., 26.01 Vision, 11.10 Jungle
+    camps, 25.S1.3 Dragon), distinct rationales are concatenated in page order with a blank line.
+    When `own_match` is provided (primary matching already found the block's own card without prose),
+    other named sibling entities' cards are excluded so a block cannot borrow a sibling's rationale.
     """
-    hits: list[tuple[int, RiotBlock, dict, str]] = []
-    for e in riot:
+    hits: list[tuple[int, RiotBlock, dict, str, int]] = []
+    for page_idx, e in enumerate(riot):
         if _effective_rationale(e) is None:
             continue
         sc = _score(b, e, key_fn)
+        if (
+            own_match is not None
+            and e is not own_match
+            and sc["delta_hits"] < 2
+            and sc["rounding_hits"] < 1
+            and not _is_group_heading(b.kind, e.name)
+            and e.entry_kind not in ("bare_card", "prose_card")
+        ):
+            continue
         score, reason = _evaluate(b, e, sc, key_fn)
         if score > 0:
-            hits.append((score, e, sc, reason))
+            hits.append((score, e, sc, reason, page_idx))
     if not hits:
         return None, []
 
     hits.sort(key=lambda x: (x[0], x[2]["strong_pairs"], x[2]["kw_count"]), reverse=True)
-    top_score, top_e, top_sc, top_reason = hits[0]
+    top_score, top_e, _top_sc, top_reason, _ = hits[0]
 
     if top_score >= 94 and top_reason in (
         "exact_name_heading",
@@ -679,24 +680,16 @@ def find_rationale_by_content(
     elif top_reason in ("universal_stat_delta_package", "base_stat_rounding_cleanup"):
         kept = [hits[0]]
     else:
-        kept = [
-            h
-            for h in hits
-            if h[0] >= top_score - 8
-            or (
-                h[1].section == top_e.section
-                and h[0] >= 78
-                and (h[2]["strong_pairs"] >= 1 or h[2]["sub_heading_hits"] or h[2]["sys_heading"])
-            )
-        ]
-        if b.kind == "system" and top_sc["sys_heading"]:
-            kept = [
-                h
-                for h in kept
-                if h[2]["sys_heading"] or h[2]["sub_heading_hits"] or h[2]["strong_pairs"] >= 1
-            ]
-        if top_score >= 82:
-            kept = [h for h in kept if h[0] >= 74]
+        kept = [hits[0]]
+        if b.kind == "system":
+            for h in hits[1:]:
+                if (
+                    h[0] >= top_score - 8
+                    and h[0] >= 78
+                    and h[1].section == top_e.section
+                    and (h[2]["sys_heading"] or h[2]["sub_heading_hits"])
+                ):
+                    kept.append(h)
 
     # Guard nested_h4_in_titled: only attach when paired item or explicit system topic mention
     if kept[0][1].entry_kind == "nested_h4_in_titled":
@@ -726,9 +719,10 @@ def find_rationale_by_content(
         if not (is_paired or sys_cue):
             return None, []
 
+    kept.sort(key=lambda h: h[4])  # preserve Riot page order when concatenating sub-cards
     rats: list[str] = []
     matched: list[RiotBlock] = []
-    for _, e, _, _ in kept:
+    for _, e, _, _, _ in kept:
         r = _effective_rationale(e)
         if r and r not in rats:
             rats.append(r)

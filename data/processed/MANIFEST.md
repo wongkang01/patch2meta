@@ -6,8 +6,8 @@ Check which copy you have with `shasum -a 256 <file> | cut -c1-12`.
 
 | File | Version | Built | Rows | SHA-256 (first 12) | Producer | Contract |
 |---|---|---|---|---|---|---|
-| `changes.jsonl` | v5 | 2026-12-01 | 9,075 blocks | `c9bbf5ec004b` | 1 | `ChangeBlock` |
-| `changes_sample.csv` | v5 | 2026-12-01 | 150 blocks | `eb344ca63fd6` | 1 | gameplay `ChangeBlock`s for hand labelling |
+| `changes.jsonl` | v5 | 2026-12-01 | 9,075 blocks | `b74f9a355f55` | 1 | `ChangeBlock` |
+| `changes_sample.csv` | v5 | 2026-12-01 | 150 blocks | `20477f69b77a` | 1 | gameplay `ChangeBlock`s for hand labelling |
 | `labels.parquet` | v2 | 2026-12-01 | 24,349 rows (train and dev) | `eada3f5c57f7` | 2 | `ChampionPatch` |
 | `prepatch_stats.parquet` | v2 | 2026-12-01 | 27,797 rows | `190f5b348c71` | 2 | `PrePatchStats` |
 | `relation_graph.parquet` | v1 | 2026-11-22 | 1,826,684 edges | `a4de2257f6d2` | 2 | `RelationEdge` |
@@ -31,7 +31,7 @@ Person 2's files are built from `data/raw/pro/` (`pro download`) with `uv run py
 
 ## History
 
-- `changes.jsonl` v5, 2026-12-01: added `notes/content_match.py` fallback and `notes/riot.py` parser extensions (empty titled blocks inheriting non-signpost `sec_intro`, bare/prose cards, nested `h4`s, `old => new` numeric pairs, universal stat-delta & rounding cleanup rules, sub-entity/fuzzy/alias matching, and multi-subcard system rationale concatenation); recovers 723 missing rationales (gameplay coverage 4,592 -> 5,315 of 6,445; 0 v4 rationale changes, 0 gameplay/key changes).
+- `changes.jsonl` v5, 2026-12-01: added `notes/content_match.py` fallback and `notes/riot.py` parser extensions (empty titled blocks inheriting non-signpost `sec_intro`, bare/prose cards, nested `h4`s, `old => new` numeric pairs, universal stat-delta & rounding cleanup rules, sub-entity/fuzzy/alias matching, own-card sibling-borrowing guard, and same-section page-order system sub-card concatenation); recovers 712 missing rationales (gameplay coverage 4,592 -> 5,304 of 6,445; 0 v4 rationale changes, 0 gameplay/key changes). Note: `human_labels.jsonl` v1 and `block_labels.jsonl` v1 were generated before v4/v5 rationale updates and should be refreshed on v5 before final agreement/model runs.
 - `changes.jsonl` v4, 2026-12-01: fixed `notes/riot.py` grouped-card rationale leakage (`div.white-stone` scoping, `h4` category headers, multi-`h3.change-title` splitting, unhandled `h3` headings, removed-items callout & Classic/sub-`h2` skip, tightened loose prefix matching); 386/386 confirmed audit errors fixed (zero gameplay/key changes).
 - Pro data v2, 2026-12-01: applied `docs/checks/fearless-fix.patch` (hard/reset/soft Fearless detection; +3,295 Fearless games in `games.parquet`), populated `riot_url` (192/194 rows) in `patch_map.csv` from `data/raw/patches.jsonl`, and rebuilt `labels.parquet` and `prepatch_stats.parquet` (`data/private/labels_test.parquet` unchanged).
 - 2026-12-01: added `block_labels.jsonl` v1, `human_labels.jsonl` v1 (updated `e347b91`) and `llm_zeroshot.csv` v1.

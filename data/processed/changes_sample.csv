@@ -1,7 +1,7 @@
 block_id,patch,kind,name,rationale,lines
 10.12:rune:Approach Velocity,10.12,rune,Approach Velocity,"Approach Velocity and Unflinching have very low pickrates and unintuitive functionality. The goal is to broaden them so more champions can use them, while also making them simpler so each rune is more understandable.","New Effect: Gain 7.5% bonus movement speed toward enemy champions with impaired movement within 1000 range. This bonus is doubled to 15% and does not have a range cap toward enemy champions whose movement you have impaired.
 Old Effect: Gain 15% bonus movement speed when moving toward a movement impaired allied champion, or toward an enemy champion whose movement you have impaired. Range: 1000."
-10.12:system:Dragon,10.12,system,Dragon,Pushing the terrain a bit further in their gameplay scope.,"New Effect: Cloud zone bonus movement speed is increased to 35% while out-of-combat with champions.
+10.12:system:Dragon,10.12,system,Dragon,,"New Effect: Cloud zone bonus movement speed is increased to 35% while out-of-combat with champions.
 In front of each base's gates.
 In front of each tri-brush in the river.
 Near each tri-bush near Gromp.
@@ -83,9 +83,7 @@ Base armor reduced to 34 from 37."
 We're putting some power back into Lissandra's (cold) bread and (frozen) butter ability, so enemies know they can't just eat them willy nilly.",Q - Ice Shard: AP ratio increased to 80% AP from 70% AP.
 10.7:rune:Conditioning,10.7,rune,Conditioning,"Activation time increased.
 Conditioning has been overperforming, particularly for tanks and fighters. It should be a little more costly to one's early power for what it gives in the late-game. Not only is it a fine choice for anyone, it’s mandatory for tanks and fighters, where it stands head and shoulders above any other single rune.",Bonus resistance time increased to 12 minutes from 10.
-11.10:system:Jungle camps,11.10,system,Jungle camps,"And to top it all off, we adjusted specific jungle camps based on our overarching goals: 1. Reduce incoming damage from jungle camps to offset the reduced healing from omnivamp, 2. change jungle monsters' health to offset the higher Smite damage, and 3. change gold values to offset income lost by spawn timers.
-
-Even the fastest clearing junglers have little to no downtime between finishing one camp from the next. Our original intent for this aggressive respawn timing was that there’s always an opportunity cost to taking any other action on the map, and this pacing reduced jungler presence in lanes at the very early game. The problem it brings in hand is twofold: Junglers never feel like they’ve finished farming, almost like the game was telling them they were failing at optimizing their clears, and windows to set up exciting ganks were far few in between. As a result, we’re partially walking back camp timer respawns from last year’s preseason. In addition, we’re also matching camp indicators to how players intuitively play around them so that you aren’t constantly stressed about being everywhere at once.","Attack damage reduced to 78 / 94 / 101 / 109 / 117 / 140 / 156 / 172 / 179 / 195 / 203 / 218 / 234 from 82 / 115 / 127 / 139 / 152 / 172 / 189 to 303.
+11.10:system:Jungle camps,11.10,system,Jungle camps,"And to top it all off, we adjusted specific jungle camps based on our overarching goals: 1. Reduce incoming damage from jungle camps to offset the reduced healing from omnivamp, 2. change jungle monsters' health to offset the higher Smite damage, and 3. change gold values to offset income lost by spawn timers.","Attack damage reduced to 78 / 94 / 101 / 109 / 117 / 140 / 156 / 172 / 179 / 195 / 203 / 218 / 234 from 82 / 115 / 127 / 139 / 152 / 172 / 189 to 303.
 Health increased to 1850 / 2035 / 2313 / 2498 / 2683 / 2960 / 3238 from 1800 to 3150.
 Respawn time increased to 2:15 from 2:00.
 Attack damage reduced to 78 / 94 / 101 / 109 / 117 / 140 / 156 / 172 / 179 / 195 / 203 / 218 / 234 from 80 / 106 / 115 / 125 / 134 / 150 / 162 to 253.
@@ -188,9 +186,7 @@ Draven has been an axe juggling terror in Elite brackets of play since his post-
 Gwen hasn't been scary in quite a while as she currently needs to get into late game to start gaining an edge over her opponents. We're sharpening her mid-game power a tad to help her better compete with other, similar fighters.","Q - Snip Snip!: Base damage per snip increased to 10 to 30 from 10 to 26.
 Q - Snip Snip!: Final snip base damage increased to 60 to 160 from 60 to 140."
 12.22:item:Scorchclaw Pup,12.22,item,Scorchclaw Pup,"It’s dangerous to go into the jungle alone, so take one of these jungle companions! Traditional jungle items will now be replaced by adorable, feisty, and all-around wholesome companions. If you bring Smite, you'll have the option to purchase Mosstomper, Scorchclaw, or Gustwalker in egg form at the beginning of the game. They’ll grow and evolve as you progress in the game by getting stacks from monster and champion takedowns, so make sure to give them lots of treats/stacks and love. In an effort to conserve the Rift ecosystem, we strongly recommend that our furry and scaly friends (and Smite) be kept in the jungle.
-Jungle companions will evolve twice throughout the game by acquiring treats via the following methods:
-
-Updating Smite’s damage to correspond to the amount of stacks your jungle companion has accumulated throughout the game.","New item
+Jungle companions will evolve twice throughout the game by acquiring treats via the following methods:","New item
 Replaces Emberknife and Hailblade.
 Cost: 450 gold
 Unique Passive - Jungle Companions: Summon a Scorchclaw Pup companion to assist you in combat against monsters.
