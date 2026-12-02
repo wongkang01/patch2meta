@@ -1,0 +1,101 @@
+block_id,patch,kind,name,change_type,intent
+11.18:rune:Predator,11.18,rune,Predator,rune,buff
+12.15:item:Mercurial Scimitar,12.15,item,Mercurial Scimitar,item,buff
+12.1:system:Bounties,12.1,system,Bounties,bug_fix,fix_qol
+26.04:champion:Kassadin,26.04,champion,Kassadin,number_tweak,nerf
+14.2:rune:Rune Shard,14.2,rune,Rune Shard,rune,unclear
+10.25:champion:Twitch,10.25,champion,Twitch,number_tweak,buff
+13.17:system:Dragon,13.17,system,Dragon,map_objective,fix_qol
+9.21:champion:Ivern,9.21,champion,Ivern,mechanic,unclear
+26.01:system:Vision,26.01,system,Vision,map_objective,buff
+11.20:item:Guardian Angel,11.20,item,Guardian Angel,bug_fix,fix_qol
+12.14:item:Staff of Flowing Water,12.14,item,Staff of Flowing Water,item,nerf
+25.23:champion:Kai'Sa,25.23,champion,Kai'Sa,number_tweak,nerf
+11.11:champion:Lee Sin,11.11,champion,Lee Sin,number_tweak,nerf
+9.9:rune:Ghost Poro,9.9,rune,Ghost Poro,rune,buff
+11.13:system:Smite,11.13,system,Smite,map_objective,nerf
+9.23:system:Map,9.23,system,Map,map_objective,unclear
+25.09:item:Gunmetal Greaves,25.09,item,Gunmetal Greaves,item,buff
+12.5:item:Hullbreaker,12.5,item,Hullbreaker,item,nerf
+11.23:rune:Glacial Augment,11.23,rune,Glacial Augment,rune,shift
+9.2:item:Sunfire Cape,9.2,item,Sunfire Cape,item,buff
+25.S1.3:system:Dragon,25.S1.3,system,Dragon,map_objective,nerf
+26.01:item:Noonquiver,26.01,item,Noonquiver,item,unclear
+25.S1.3:rune:Last Stand,25.S1.3,rune,Last Stand,rune,buff
+10.18:system:Ignite,10.18,system,Ignite,bug_fix,fix_qol
+12.20:champion:Gwen,12.20,champion,Gwen,number_tweak,buff
+11.10:system:Jungle camps,11.10,system,Jungle camps,map_objective,shift
+14.19:item:Glacial Buckler,14.19,item,Glacial Buckler,item,buff
+25.05:item:Rod of Ages,25.05,item,Rod of Ages,item,fix_qol
+10.13:champion:Yorick,10.13,champion,Yorick,number_tweak,buff
+10.7:rune:Conditioning,10.7,rune,Conditioning,rune,nerf
+14.15:item:Void Staff,14.15,item,Void Staff,item,buff
+12.14:champion:Seraphine,12.14,champion,Seraphine,number_tweak,nerf
+11.13:rune:Nimbus Cloak,11.13,rune,Nimbus Cloak,rune,nerf
+14.4:rune:Legend: Alacrity,14.4,rune,Legend: Alacrity,bug_fix,fix_qol
+14.1:system:Rift Herald,14.1,system,Rift Herald,map_objective,unclear
+26.11:rune:Deathfire Touch,26.11,rune,Deathfire Touch,rune,nerf
+26.09:rune:Arcane Comet,26.09,rune,Arcane Comet,rune,shift
+9.12:champion:Amumu,9.12,champion,Amumu,bug_fix,fix_qol
+13.22:system:Vision,13.22,system,Vision,map_objective,fix_qol
+14.23:system:Map,14.23,system,Map,bug_fix,fix_qol
+10.4:system:Combat rules,10.4,system,Combat rules,map_objective,fix_qol
+25.S1.3:system:Combat rules,25.S1.3,system,Combat rules,map_objective,buff
+9.2:system:Smite,9.2,system,Smite,map_objective,nerf
+25.16:champion:Brand,25.16,champion,Brand,number_tweak,buff
+11.2:champion:Azir,11.2,champion,Azir,number_tweak,buff
+12.10:system:Baron Nashor,12.10,system,Baron Nashor,map_objective,unclear
+13.10:item:Immortal Shieldbow,13.10,item,Immortal Shieldbow,item,nerf
+12.4:item:Knight's Vow,12.4,item,Knight's Vow,item,buff
+10.23:item:Aegis of the Legion,10.23,item,Aegis of the Legion,item,unclear
+25.17:item:Profane Hydra,25.17,item,Profane Hydra,item,buff
+12.14:rune:Scorch,12.14,rune,Scorch,rune,buff
+12.10:rune:Summon Aery,12.10,rune,Summon Aery,rune,nerf
+10.18:champion:Anivia,10.18,champion,Anivia,bug_fix,fix_qol
+10.14:system:Ghost,10.14,system,Ghost,map_objective,buff
+9.1:rune:Shield Bash,9.1,rune,Shield Bash,rune,buff
+10.4:champion:Singed,10.4,champion,Singed,number_tweak,nerf
+13.20:rune:Press the Attack,13.20,rune,Press the Attack,rune,nerf
+11.6:system:Teleport,11.6,system,Teleport,map_objective,shift
+10.12:system:Ghost,10.12,system,Ghost,map_objective,buff
+25.09:champion:Annie,25.09,champion,Annie,number_tweak,buff
+12.16:champion:Draven,12.16,champion,Draven,number_tweak,nerf
+26.09:item:Voltaic Cyclosword,26.09,item,Voltaic Cyclosword,item,shift
+13.17:rune:Future's Market,13.17,rune,Future's Market,rune,nerf
+13.3:rune:Overheal,13.3,rune,Overheal,rune,buff
+14.1:item:Spear of Shojin,14.1,item,Spear of Shojin,item,unclear
+14.15:champion:Yasuo,14.15,champion,Yasuo,number_tweak,buff
+12.14:rune:Sudden Impact,12.14,rune,Sudden Impact,rune,buff
+26.17:item:Stormrazor,26.17,item,Stormrazor,item,buff
+26.01:item:Zeke's Convergence,26.01,item,Zeke's Convergence,item,buff
+11.2:item:Sunfire Aegis,11.2,item,Sunfire Aegis,item,unclear
+13.21:champion:Bel'Veth,13.21,champion,Bel'Veth,number_tweak,buff
+26.01:system:Rift Herald,26.01,system,Rift Herald,map_objective,shift
+14.19:item:Forbidden Idol,14.19,item,Forbidden Idol,item,buff
+14.5:item:Sunfire Aegis,14.5,item,Sunfire Aegis,item,buff
+9.23:system:Turrets,9.23,system,Turrets,map_objective,buff
+10.25:item:Hailblade,10.25,item,Hailblade,item,nerf
+9.1:champion:Sivir,9.1,champion,Sivir,mechanic,buff
+25.23:rune:Jack of All Trades,25.23,rune,Jack of All Trades,rune,buff
+11.6:system:Smite,11.6,system,Smite,map_objective,buff
+10.23:rune:Time Warp Tonic,10.23,rune,Time Warp Tonic,rune,fix_qol
+13.11:item:Duskblade of Draktharr,13.11,item,Duskblade of Draktharr,item,buff
+13.16:champion:Nidalee,13.16,champion,Nidalee,mechanic,buff
+9.23:system:Rift Herald,9.23,system,Rift Herald,map_objective,buff
+9.7:item:The Dark Seal,9.7,item,The Dark Seal,item,nerf
+9.9:rune:Aftershock,9.9,rune,Aftershock,rune,nerf
+12.3:system:Dragon,12.3,system,Dragon,map_objective,unclear
+13.18:champion:Kayn,13.18,champion,Kayn,number_tweak,nerf
+9.23:rune:Fleet Footwork,9.23,rune,Fleet Footwork,rune,unclear
+11.20:system:Jungle camps,11.20,system,Jungle camps,map_objective,nerf
+11.1:champion:Rakan,11.1,champion,Rakan,number_tweak,fix_qol
+9.23:item:Banshee's Veil,9.23,item,Banshee's Veil,bug_fix,fix_qol
+9.1:system:Turrets,9.1,system,Turrets,map_objective,shift
+10.21:rune:Nimbus Cloak,10.21,rune,Nimbus Cloak,rune,nerf
+25.10:champion:Fiddlesticks,25.10,champion,Fiddlesticks,number_tweak,nerf
+12.10:champion:Nunu,12.10,champion,Nunu,number_tweak,unclear
+14.23:system:Bounties,14.23,system,Bounties,map_objective,buff
+11.23:item:Lost Chapter,11.23,item,Lost Chapter,item,unclear
+12.10:rune:Guardian,12.10,rune,Guardian,rune,nerf
+13.14:system:Jungle camps,13.14,system,Jungle camps,map_objective,nerf
+26.03:champion:Draven,26.03,champion,Draven,number_tweak,buff
