@@ -69,7 +69,7 @@ class TierA:
         self.seeds = []
         for d in seed_dirs:
             meta = json.loads((d / "transform.json").read_text())
-            ck = torch.load(d / "head.pt", weights_only=False)
+            ck = torch.load(d / "head.pt", weights_only=False, map_location="cpu")
             head = Head(ck["n_in"], ck["residual"], ck["aux"])
             head.load_state_dict(ck["head"])
             head.eval()
@@ -133,7 +133,7 @@ class TierB:
         self.seeds = []
         for d in seed_dirs:
             cfg = json.loads((d / "config.json").read_text())
-            ck = torch.load(d / "head.pt", weights_only=False)
+            ck = torch.load(d / "head.pt", weights_only=False, map_location="cpu")
             scaler = json.loads((d / "feature_scaler.json").read_text())
             model = Model(str(d / "encoder"), ck["n_num"], cfg["design"] == "B", cfg["aux"])
             model.head.load_state_dict(ck["head"])
