@@ -32,22 +32,21 @@ from patch2meta.models.text.inputs import NO_ABILITY, ROWS_OUT, SYSTEM_OUT
 
 PROCESSED = Path("data/processed")
 BASE = Path("data/features/lgbm_base.csv")
-# Block labels v2 (qwen/qwen3-32b on changes.jsonl v5). This branch is built on p3/cdragon, whose
-# data/processed/block_labels.jsonl is still v1, so a local copy of main's v2 file is preferred.
-BLOCK_LABELS = [Path("data/labels_v2/block_labels.jsonl"), PROCESSED / "block_labels.jsonl"]
+BLOCK_LABELS = PROCESSED / "block_labels.jsonl"  # v2: qwen/qwen3-32b on changes.jsonl v5
 AUX_LABELLER = "qwen/qwen3-32b"
 KEYS = ["patch", "champion"]
 SYSTEM_TOPK = 4
 CHANGE_TYPES = ["rework", "mechanic", "number_tweak", "bug_fix"]
 INTENTS = ["buff", "nerf", "shift", "fix_qol", "unclear"]
-CONTEXT = ["pre_presence", "pre_n_games", "pre_delta_1", "pre_ban_rate", "fearless_share", "own_changed"]
+# Numeric context for design B. Only pre-cut values: P's realised Fearless share uses games after cut(P)
+# and was removed from person 3's features as a leak, so the P' share (pre_fearless_share) is used.
+CONTEXT = ["pre_presence", "pre_n_games", "pre_delta_1", "pre_ban_rate", "pre_fearless_share", "own_changed"]
 
 
 def aux_targets(keys: pd.DataFrame) -> pd.DataFrame:
-    path = next((p for p in BLOCK_LABELS if p.exists()), None)
-    labels = read_jsonl(path)
+    labels = read_jsonl(BLOCK_LABELS)
     if AUX_LABELLER not in set(labels["labeller"]):
-        raise SystemExit(f"{path} has no {AUX_LABELLER} labels: copy main's v2 block_labels.jsonl")
+        raise SystemExit(f"{BLOCK_LABELS} has no {AUX_LABELLER} labels: it should be block_labels v2")
     blocks = read_jsonl(PROCESSED / "changes.jsonl")
     pm = pd.read_csv(PATCH_MAP, dtype={"patch": str})
     rows, _ = build_strata(blocks, pick_labeller(labels, AUX_LABELLER), pm, frozenset(keys["champion"]))
@@ -60,7 +59,8 @@ def load_frame() -> pd.DataFrame:
     feats = pd.read_parquet(LGBM_FEATURES)
     text = pd.read_parquet(ROWS_OUT).drop(columns=["split"])
     df = feats.merge(text, on=KEYS, how="left", validate="one_to_one")
-    # train and dev only; prev_patch and fearless_share already come from the feature table
+    # train and dev only. P's realised fearless_share is dropped: it uses games after cut(P), so it must
+    # never reach a model input (prev_patch comes from the feature table)
     labels = pd.read_parquet(LABELS).drop(columns=["prev_patch", "fearless_share"])
     df = df.merge(labels, on=KEYS, how="left", validate="one_to_one")
     pm = pd.read_csv(PATCH_MAP, dtype={"patch": str}).set_index("patch")
@@ -73,6 +73,9 @@ def load_frame() -> pd.DataFrame:
     df = df.merge(base[KEYS + ["base", "source"]], on=KEYS, how="left", validate="one_to_one")
     df = df.merge(aux_targets(df[KEYS]), on=KEYS, how="left")
     assert df.loc[df["split"] == "test", "delta_presence"].isna().all(), "test labels must never be read"
+    assert "fearless_share" not in df.columns, (
+        "P's realised Fearless share is a leak and must not be an input"
+    )
     return df.reset_index(drop=True)
 
 

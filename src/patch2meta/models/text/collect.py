@@ -32,6 +32,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tierb", type=Path, default=Path("data/tierb"))
     ap.add_argument("--name", default=None, help="default: text_<design>_<encoder>_ft")
+    ap.add_argument(
+        "--no-release", action="store_true", help="skip checkpoints/final (e.g. for the QLoRA run)"
+    )
     args = ap.parse_args()
     sel = json.loads(SELECTION.read_text())
     name = args.name or f"text_{sel['design']}_{sel['encoder']}_ft"
@@ -70,7 +73,7 @@ def main() -> None:
     )
 
     trainval = args.tierb / "checkpoints" / "trainval"
-    if trainval.exists():
+    if trainval.exists() and not args.no_release:
         if FINAL.exists():
             shutil.rmtree(FINAL)
         FINAL.mkdir(parents=True)
@@ -87,7 +90,7 @@ def main() -> None:
                     "seeds": seeds,
                     "averaging": "mean over seed*/ for the text model; mean over lgbm/booster_seed*.txt for the base",
                     "cv_selection": sel["cv"],
-                    "data": "changes.jsonl v5, pro data v2, ability_text v1",
+                    "data": "changes.jsonl v5, pro data v2, ability_text (parquet), Fearless leak fix",
                 },
                 indent=2,
             )

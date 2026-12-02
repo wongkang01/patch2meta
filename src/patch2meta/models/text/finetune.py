@@ -268,7 +268,7 @@ def main() -> None:
                     "seed": args.seed,
                     "numeric_columns": cols,
                     "system_topk": D.SYSTEM_TOPK,
-                    "data": "changes.jsonl v5, pro data v2, ability_text v1",
+                    "data": "changes.jsonl v5, pro data v2, ability_text (parquet), Fearless leak fix",
                 },
                 indent=2,
             )

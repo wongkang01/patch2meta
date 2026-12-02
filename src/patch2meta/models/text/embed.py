@@ -104,15 +104,28 @@ def main() -> None:
     texts = unique_texts()
     if args.limit:
         texts = texts[-args.limit :]  # the longest ones: a pessimistic timing
-    print(f"{len(texts)} unique texts on {dev} with {args.encoder}")
-    tok, model = load_encoder(args.encoder, dev)
-    vectors = embed(texts, tok, model, dev, args.max_length, args.batch_size)
+    out = EMB / tag(args.encoder)
+    # Reuse cached vectors: the same string through the same frozen encoder gives the same vector.
+    cached: dict[str, np.ndarray] = {}
+    if not args.limit and (out / "texts.json").exists() and (out / "meta.json").exists():
+        meta = json.loads((out / "meta.json").read_text())
+        if meta == {"encoder": args.encoder, "max_length": args.max_length}:
+            cached = dict(zip(json.loads((out / "texts.json").read_text()), np.load(out / "vectors.npy")))
+    todo = [t for t in texts if t not in cached]
+    print(
+        f"{len(texts)} unique texts on {dev} with {args.encoder}: {len(texts) - len(todo)} cached, {len(todo)} to embed"
+    )
+    new = {}
+    if todo:
+        tok, model = load_encoder(args.encoder, dev)
+        new = dict(zip(todo, embed(todo, tok, model, dev, args.max_length, args.batch_size)))
     if args.limit:
         return
-    out = EMB / tag(args.encoder)
+    vectors = np.stack([cached[t] if t in cached else new[t] for t in texts])
     out.mkdir(parents=True, exist_ok=True)
     (out / "texts.json").write_text(json.dumps(texts))
     np.save(out / "vectors.npy", vectors)
+    (out / "meta.json").write_text(json.dumps({"encoder": args.encoder, "max_length": args.max_length}))
     print(f"wrote {out}: {vectors.shape}")
 
 

@@ -5,7 +5,7 @@ A pro patch P covers the Riot patches in (P', P] (patch_map.csv `riot_patches_si
   own         the champion's gameplay blocks from every Riot patch in the window, in order, each under a
               "[Patch X]" header with Riot's rationale and its gameplay lines; "[No direct changes]" if none
   own_no_rat  the same without rationales (the drop-rationale ablation)
-  ability     P/Q/W/E/R names and plain descriptions from ability_text.jsonl (10.1 on)
+  ability     P/Q/W/E/R names and plain descriptions from ability_text.parquet (10.1 on)
 
 Item, rune and system blocks are shared by every champion of a patch, so they are written once per pro patch
 to a second table (one row per block, capped at SYSTEM_LINES lines and BLOCK_CHARS characters). A champion's
@@ -153,10 +153,11 @@ def render_ability(rows: pd.DataFrame | None) -> str:
 
 
 def load_ability() -> dict[tuple[str, str], pd.DataFrame]:
-    path = PROCESSED / "ability_text.jsonl"
-    if not path.exists():
-        return {}
-    df = pd.read_json(path, lines=True, dtype={"patch": str})
+    path = PROCESSED / "ability_text.parquet"
+    if not path.exists():  # fail loudly: a silent fallback would give every row "[No ability text]"
+        raise FileNotFoundError(f"{path} is missing (person 3's ability text, PR #5)")
+    df = pd.read_parquet(path)
+    df["patch"] = df["patch"].astype(str)
     return {k: g for k, g in df.groupby(["patch", "champion"])}
 
 
