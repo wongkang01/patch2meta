@@ -1,10 +1,14 @@
-"""Release bundle for Hugging Face: parsed change records with source links, block labels, and per-champion
-pro stats per patch.
+"""Release bundle for Hugging Face: parsed change records with source links, block labels, gold labels, and
+per-champion pro stats per patch, with the Data Statement (docs/release/data-statement.md); and, separately, the
+trained model with its Model Card (docs/release/model-card.md).
 
 Builds data/release/ locally; uploads only with --push <user/repo> (needs HF_TOKEN in .env). The 2026 test
 labels stay out unless --include-test, which is for after the single test run.
+--push-model <user/repo> --model-dir <dir> uploads a saved model folder with the Model Card as its README.
+Nothing is uploaded while either document still has a TODO line.
 
-Usage: uv run python -m patch2meta.release.hf [--pro-dir data/processed] [--include-test] [--push user/repo]
+Usage: uv run python -m patch2meta.release.hf [--pro-dir data/processed] [--include-test] [--no-rationale]
+       [--push user/repo] [--push-model user/repo --model-dir checkpoints/final]
 """
 
 import argparse
@@ -17,6 +21,9 @@ import pandas as pd
 from dotenv import load_dotenv
 
 OUT = Path("data/release")
+DOCS = Path("docs/release")
+DATA_STATEMENT = DOCS / "data-statement.md"
+MODEL_CARD = DOCS / "model-card.md"
 WIKI = "https://wiki.leagueoflegends.com/en-us/V{patch}"
 
 CARD = """---
@@ -36,6 +43,8 @@ configs:
   data_files: changes.jsonl
 - config_name: block_labels
   data_files: block_labels.jsonl
+- config_name: gold_labels
+  data_files: gold_labels.jsonl
 - config_name: champion_patch
   data_files: champion_patch.parquet
 ---
@@ -53,8 +62,9 @@ forecasts how a champion's pro pick and ban presence moves on a new patch from t
   change across ranks, null when not comparable), the wiki's tag and a gameplay flag; `rationale` is Riot's
   prose (omitted when built with `--no-rationale`). `wiki_url` and `riot_url` link the sources.
 - `block_labels.jsonl` ({n_labels:,} rows): change type and stated intent per block. `labeller` is the LLM
-  that labelled it, `rule` for blocks with no gameplay line, or `human` / `human_p1` for the hand-labelled
-  sample.
+  that labelled it, `rule` for blocks with no gameplay line, or `human` for the hand-labelled sample.
+- `gold_labels.jsonl` ({n_gold:,} rows): the adjudicated gold labels for the hand-labelled sample, the
+  reference for label agreement.
 - `champion_patch.parquet` ({n_champ:,} rows): per pro patch and champion, games, presence
   ((picks + bans) / games), presence on the previous pro patch with at least 100 games, and the change.
   {test_note}
@@ -67,8 +77,23 @@ Riot Games' patch-note rationale text is linked via `riot_url` and remains the p
 Riot's non-commercial / Legal Jibber Jabber terms rather than CC BY-SA. League of Legends is a trademark of
 Riot Games; this dataset is not endorsed by Riot Games.
 
+See `DATA_STATEMENT.md` for how the data was collected and labelled, and its limitations.
+
 Built {today}.
 """
+
+
+def todos(path: Path) -> list[str]:
+    """Lines of a release document still marked TODO."""
+    return [line.strip() for line in path.read_text().splitlines() if "TODO" in line]
+
+
+def refuse_if_todo(path: Path) -> None:
+    left = todos(path)
+    if left:
+        print(f"{path} still has {len(left)} TODO line(s); fill them in before uploading:")
+        print("\n".join(f"  {line[:110]}" for line in left[:10]))
+        raise SystemExit(1)
 
 
 def main() -> None:
@@ -79,7 +104,11 @@ def main() -> None:
         "--no-rationale", action="store_true", help="omit Riot rationale prose (keep riot_url links only)"
     )
     ap.add_argument("--push", metavar="REPO_ID")
+    ap.add_argument("--push-model", metavar="REPO_ID", help="upload --model-dir as a model repo")
+    ap.add_argument("--model-dir", type=Path, help="saved model folder (weights, config, tokenizer)")
     args = ap.parse_args()
+    if args.push_model and not args.model_dir:
+        ap.error("--push-model needs --model-dir")
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -108,6 +137,13 @@ def main() -> None:
     else:
         print("no block_labels.jsonl yet; the release goes out without it")
 
+    gold_src = args.pro_dir / "gold_labels.jsonl"
+    n_gold = 0
+    if gold_src.exists():
+        shutil.copy(gold_src, OUT / "gold_labels.jsonl")
+        n_gold = sum(1 for _ in gold_src.open())
+    shutil.copy(DATA_STATEMENT, OUT / "DATA_STATEMENT.md")
+
     champ = pd.read_parquet(args.pro_dir / "labels.parquet")
     test = Path("data/private/labels_test.parquet")
     if args.include_test and test.exists():
@@ -124,14 +160,21 @@ def main() -> None:
             last=last,
             n_blocks=n_blocks,
             n_labels=n_labels,
+            n_gold=n_gold,
             n_champ=len(champ),
             test_note=test_note,
             today=date.today().isoformat(),
         )
     )
-    print(f"built {OUT}: {n_blocks} blocks, {n_labels} labels, {len(champ)} champion-patch rows")
+    print(
+        f"built {OUT}: {n_blocks} blocks, {n_labels} labels, {n_gold} gold, {len(champ)} champion-patch rows"
+    )
+    for doc in (DATA_STATEMENT, MODEL_CARD):
+        if todos(doc):
+            print(f"  {doc}: {len(todos(doc))} TODO line(s) left")
 
     if args.push:
+        refuse_if_todo(DATA_STATEMENT)
         from huggingface_hub import HfApi
 
         load_dotenv()
@@ -141,6 +184,26 @@ def main() -> None:
             repo_id=args.push, repo_type="dataset", folder_path=OUT, commit_message="Patch2Meta release"
         )
         print(f"pushed to https://huggingface.co/datasets/{args.push}")
+
+    if args.push_model:
+        from huggingface_hub import HfApi
+
+        refuse_if_todo(MODEL_CARD)
+        if not args.model_dir.is_dir():
+            raise SystemExit(f"{args.model_dir} is not a folder")
+        load_dotenv()
+        api = HfApi()
+        api.create_repo(args.push_model, exist_ok=True)
+        api.upload_folder(
+            repo_id=args.push_model, folder_path=args.model_dir, commit_message="Patch2Meta model"
+        )
+        api.upload_file(
+            path_or_fileobj=str(MODEL_CARD),
+            path_in_repo="README.md",
+            repo_id=args.push_model,
+            commit_message="Model card",
+        )
+        print(f"pushed to https://huggingface.co/{args.push_model}")
 
 
 if __name__ == "__main__":
