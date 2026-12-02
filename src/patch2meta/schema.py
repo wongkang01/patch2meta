@@ -175,7 +175,7 @@ class RelationEdge(BaseModel):
 
 
 class AbilityText(BaseModel):
-    """data/processed/ability_text.jsonl, written by person 3 from CommunityDragon.
+    """data/processed/ability_text.parquet, written by person 3 from CommunityDragon.
 
     One ability of one champion on one kept pro patch from 10.1 on. Champion names are CommunityDragon
     display names, which match the canonical names in labels.parquet.

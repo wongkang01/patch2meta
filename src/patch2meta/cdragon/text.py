@@ -1,4 +1,4 @@
-"""Build data/processed/ability_text.jsonl from the CommunityDragon cache (see fetch.py).
+"""Build data/processed/ability_text.parquet from the CommunityDragon cache (see fetch.py).
 
 One AbilityText row per kept pro patch from 10.1 on, per champion, per slot (P, Q, W, E, R):
   text    the client's plain description, no numbers
@@ -9,6 +9,8 @@ One AbilityText row per kept pro patch from 10.1 on, per champion, per slot (P, 
           Placeholders that cannot be resolved become "?"; tags are stripped.
 A blank `text` (CDragon ships a few, e.g. every passive in 10.12) is filled from `detail`, else from the
 same ability in the previous patch.
+
+Stored as zstd-compressed Parquet (~1.7 MB vs ~62 MB uncompressed JSONL).
 
 Usage: uv run python -m patch2meta.cdragon.text
 """
@@ -23,8 +25,21 @@ import pandas as pd
 from patch2meta.cdragon.fetch import PATCH_MAP, RAW
 from patch2meta.schema import AbilityText
 
-OUT = Path("data/processed/ability_text.jsonl")
+OUT = Path("data/processed/ability_text.parquet")
 SLOTS = ("Q", "W", "E", "R")
+
+
+def load_ability_text(path: Path | None = None) -> pd.DataFrame:
+    """Load AbilityText rows from Parquet (default) or JSONL, with None (not NaN) for missing `detail`."""
+    src = path or OUT
+    if src.suffix == ".jsonl":
+        df = pd.DataFrame([json.loads(line) for line in src.read_text(encoding="utf-8").splitlines()])
+    else:
+        df = pd.read_parquet(src)
+    if "detail" in df.columns:
+        df["detail"] = df["detail"].astype(object).where(df["detail"].notna(), None)
+    return df
+
 
 # StatByCoefficient mStat codes seen in the game data; anything else renders as "stat<n>"
 STATS = {
@@ -261,32 +276,32 @@ def main() -> None:
     versions = pd.read_csv(RAW / "versions.csv", dtype=str).set_index("patch")["folder"]
     pm = pd.read_csv(PATCH_MAP, dtype=str)
     kept = [p for p in pm.loc[pm["kept"] == "True", "patch"] if p in versions.index]
-    n = filled = 0
+    out_rows: list[dict] = []
+    filled = 0
     last: dict[tuple[str, str], str] = {}  # (champion, slot) -> text of the latest patch written
     cache: dict[str, list[dict]] = {}  # folder -> rows, reused by patches sharing a folder
-    with OUT.open("w", encoding="utf-8", newline="\n") as f:
-        for patch in kept:
-            folder = versions[patch]
-            if folder not in cache:
-                rows = []
-                for path in sorted((RAW / folder).glob("*.json.gz")):
-                    if path.name == "summary.json.gz":
-                        continue
-                    with gzip.open(path, "rt", encoding="utf-8") as g:
-                        rows += [r.model_dump() for r in champion_rows(patch, json.load(g))]
-                cache = {folder: rows}
-            for r in cache[folder]:
-                r = {**r, "patch": patch}
-                key = (r["champion"], r["slot"])
-                if not r["text"].strip():
-                    # a few versions ship blank descriptions (every passive in 10.12): use the rendered
-                    # tooltip, else the same ability's text from the previous patch
-                    r["text"] = r["detail"] or last.get(key, "")
-                    filled += 1
-                last[key] = r["text"]
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-                n += 1
-    print(f"wrote {n} rows for {len(kept)} patches to {OUT}; {filled} blank descriptions filled")
+    for patch in kept:
+        folder = versions[patch]
+        if folder not in cache:
+            rows = []
+            for path in sorted((RAW / folder).glob("*.json.gz")):
+                if path.name == "summary.json.gz":
+                    continue
+                with gzip.open(path, "rt", encoding="utf-8") as g:
+                    rows += [r.model_dump() for r in champion_rows(patch, json.load(g))]
+            cache = {folder: rows}
+        for r in cache[folder]:
+            r = {**r, "patch": patch}
+            key = (r["champion"], r["slot"])
+            if not r["text"].strip():
+                # a few versions ship blank descriptions (every passive in 10.12): use the rendered
+                # tooltip, else the same ability's text from the previous patch
+                r["text"] = r["detail"] or last.get(key, "")
+                filled += 1
+            last[key] = r["text"]
+            out_rows.append(r)
+    pd.DataFrame(out_rows).to_parquet(OUT, index=False, compression="zstd")
+    print(f"wrote {len(out_rows)} rows for {len(kept)} patches to {OUT}; {filled} blank descriptions filled")
 
 
 if __name__ == "__main__":

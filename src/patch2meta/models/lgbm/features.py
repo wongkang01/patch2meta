@@ -1,8 +1,9 @@
 """Feature table for the numbers-only baseline: one row per (patch, champion) key of prepatch_stats.
 
-Every feature is known at forecast time cut(P): the notes of the Riot patches in (P', P] and the pre-cut
-statistics in prepatch_stats.parquet, plus `fearless_share`, the draft format of P's tournaments
-(announced in advance), from games.parquet. No label file is read here.
+Every feature is known strictly at forecast time cut(P): the notes of the Riot patches in (P', P] and the
+pre-cut statistics in prepatch_stats.parquet (including `pre_fearless_share` from P'). Target-patch
+`fearless_share` is intentionally omitted because realized game shares on P depend on games played after
+cut(P) and are undefined for prospective patches (26.23+). No label file or games table is read here.
 No prose and no LLM labels: block_labels.jsonl is forbidden as an input (docs/analysis-plan.md, 2.2).
 
 Feature groups (prefix):
@@ -200,11 +201,6 @@ def build() -> pd.DataFrame:
 
     feats = feats.merge(neighbour_features(keys, own), on=KEYS, how="left")
 
-    # Fearless share of P's games: the tournament format, fixed before the patch is played. Read from the
-    # games table (format flag only), never from the label files, so the test labels stay unread.
-    games = pd.read_parquet(PROCESSED / "games.parquet", columns=["patch", "fearless"])
-    feats["fearless_share"] = feats["patch"].map(games.groupby("patch")["fearless"].mean())
-
     feats["split"] = feats["patch"].map(pm.set_index("patch")["split"])
     assert not feats.duplicated(KEYS).any()
     assert len(feats) == len(pre)
@@ -212,9 +208,13 @@ def build() -> pd.DataFrame:
 
 
 def feature_columns(feats: pd.DataFrame) -> list[str]:
-    return [
-        c for c in feats.columns if c.split("_", 1)[0] in ("pre", "own", "sys", "nb") or c == "fearless_share"
-    ]
+    return [c for c in feats.columns if c.split("_", 1)[0] in ("pre", "own", "sys", "nb")]
+
+
+def future_rows(path: Path = OUT) -> pd.DataFrame:
+    """Features of the 2026 test and prospective forecast (`split == 'none'`) keys; labels are never read."""
+    feats = pd.read_parquet(path)
+    return feats[feats["split"].isin(["test", "none"])].reset_index(drop=True)
 
 
 def main() -> None:
