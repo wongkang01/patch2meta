@@ -1,0 +1,67 @@
+{
+  "design": "B",
+  "encoder": "modernbert",
+  "w_changed": 1.0,
+  "lam": 0.0,
+  "seeds": 3,
+  "folds": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "from_year": 2020,
+  "cv": {
+    "all": 0.2563575730544953,
+    "changed": 0.501671703499942,
+    "unchanged": 0.19907437123536875,
+    "score": 0.3790146382772186,
+    "score_sd_over_seeds": 0.0029120459010190136
+  },
+  "best_by_design": {
+    "B": {
+      "design": "B",
+      "encoder": "modernbert",
+      "w_changed": 1.0,
+      "lam": 0.0,
+      "all": 0.2563575730544953,
+      "changed": 0.501671703499942,
+      "unchanged": 0.19907437123536875,
+      "changed_with_rationale": 0.5166051542940858,
+      "score": 0.3790146382772186,
+      "score_sd_over_seeds": 0.0029120459010190136
+    },
+    "A": {
+      "design": "A",
+      "encoder": "deberta",
+      "w_changed": 2.0,
+      "lam": 0.5,
+      "all": 0.15630332404668457,
+      "changed": 0.39874792271771775,
+      "unchanged": 0.10681079106836841,
+      "changed_with_rationale": 0.4165615778741646,
+      "score": 0.27752562338220116,
+      "score_sd_over_seeds": 0.022261864129709433
+    }
+  },
+  "A_from2019": {
+    "design": "A",
+    "encoder": "deberta",
+    "w_changed": 2.0,
+    "lam": 0.5,
+    "all": 0.1825097514753302,
+    "changed": 0.42971674510432084,
+    "unchanged": 0.1322959081518202,
+    "changed_with_rationale": 0.44921755546003467,
+    "score": 0.3061132482898255,
+    "score_sd_over_seeds": 0.039369666655383294
+  },
+  "lightgbm_oof_same_folds": {
+    "all": 0.26075286952320115,
+    "changed": 0.5081393819073259,
+    "unchanged": 0.20412187274809274,
+    "changed_with_rationale": 0.522495079609782
+  },
+  "kind": "rolling_origin_cv"
+}
