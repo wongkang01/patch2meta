@@ -1,0 +1,43 @@
+# Builds the patch-day demo (src/patch2meta/demo) and publishes it on GitHub Pages.
+# Run by hand from the Actions tab. Pages must be enabled once by a repo admin: Settings -> Pages -> Source:
+# GitHub Actions. Only real predictions go here, never --fake.
+name: Demo (GitHub Pages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - name: Build the page
+        # Add each model's predictions here as they are committed, e.g. the text model and lightgbm_oof.
+        run: >
+          uv run --no-dev python -m patch2meta.demo.build --out _site/index.html
+          --predictions data/processed/llm_zeroshot.csv
+          --predictions data/processed/crowd.csv
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

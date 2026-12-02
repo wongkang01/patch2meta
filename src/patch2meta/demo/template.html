@@ -4,26 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Patch2Meta Patch Day</title>
+<meta name="description" content="Forecasts of each champion's pro draft presence change from League of Legends patch notes.">
 <style>
 :root {
   --bg: #f6f6f4; --surface: #fcfcfb; --border: #e2e1dc; --grid: #e9e8e4;
-  --text: #0b0b0b; --text-2: #52514e; --muted: #7a7973;
-  --rise: #2a78d6; --fall: #e34948; --mid: #f0efec; --accent-bg: #eef4fc;
-  --warn-bg: #fff3d6; --warn-text: #6b4a00; --hl: #fff1b8;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #6f6e68;
+  --rise: #2a78d6; --fall: #e34948; --cmp: #8a5cd1; --mid: #f0efec; --accent-bg: #eef4fc;
+  --warn-bg: #fff3d6; --warn-text: #6b4a00; --info-bg: #eef4fc; --info-text: #1d4a80; --hl: #fff1b8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121211; --surface: #1a1a19; --border: #33332f; --grid: #2a2a27;
     --text: #f0efec; --text-2: #c3c2b7; --muted: #9a998f;
-    --rise: #3987e5; --fall: #e66767; --mid: #383835; --accent-bg: #1c2a3d;
-    --warn-bg: #3a2e10; --warn-text: #f5d58a; --hl: #4a4220;
+    --rise: #3987e5; --fall: #e66767; --cmp: #a585e8; --mid: #383835; --accent-bg: #1c2a3d;
+    --warn-bg: #3a2e10; --warn-text: #f5d58a; --info-bg: #1c2a3d; --info-text: #b9d3f5; --hl: #4a4220;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121211; --surface: #1a1a19; --border: #33332f; --grid: #2a2a27;
   --text: #f0efec; --text-2: #c3c2b7; --muted: #9a998f;
-  --rise: #3987e5; --fall: #e66767; --mid: #383835; --accent-bg: #1c2a3d;
-  --warn-bg: #3a2e10; --warn-text: #f5d58a; --hl: #4a4220;
+  --rise: #3987e5; --fall: #e66767; --cmp: #a585e8; --mid: #383835; --accent-bg: #1c2a3d;
+  --warn-bg: #3a2e10; --warn-text: #f5d58a; --info-bg: #1c2a3d; --info-text: #b9d3f5; --hl: #4a4220;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -33,28 +34,37 @@ header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; ju
 h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
 h1 small { font-weight: 500; color: var(--text-2); font-size: 14px; margin-left: 6px; }
 h2 { font-size: 16px; margin: 0 0 10px; }
-.controls { display: flex; gap: 8px; align-items: center; }
-select, button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin-top: 14px; }
+.toolbar label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-2); }
+form.lookup { display: flex; gap: 6px; flex: 1 1 320px; max-width: 520px; }
+form.lookup input { flex: 1; min-width: 0; }
+select, button, input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 6px 10px; }
+select { max-width: 100%; }
 button { cursor: pointer; }
-button:focus-visible, select:focus-visible, .row:focus-visible { outline: 2px solid var(--rise); outline-offset: 2px; }
-.banner { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); }
+:is(button, select, input, .row, th):focus-visible { outline: 2px solid var(--rise); outline-offset: 2px; }
+.desc { color: var(--text-2); font-size: 13px; margin: 6px 0 0; }
+.msg { font-size: 13px; color: var(--fall); min-height: 1em; margin: 4px 0 0; }
+.banner { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); }
+.banner.info { background: var(--info-bg); color: var(--info-text); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; min-width: 0; }
 .stat .k { color: var(--text-2); font-size: 13px; }
-.stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat .v small { font-size: 13px; font-weight: 500; color: var(--text-2); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-2); font-size: 13px; margin: 0 0 8px; }
 .legend svg { vertical-align: -2px; margin-right: 4px; }
-.row { display: grid; grid-template-columns: minmax(84px, 120px) 1fr 92px; gap: 8px; align-items: center;
+.row { display: grid; grid-template-columns: minmax(84px, 120px) 1fr 96px; gap: 8px; align-items: center;
   padding: 6px 4px; border-radius: 8px; cursor: pointer; }
 .row:hover, .row.sel { background: var(--accent-bg); }
 .row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 .row .nums { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
-.row .nums .act { color: var(--text-2); }
+.row .nums .sub { color: var(--text-2); display: block; font-size: 12px; }
 .row svg { width: 100%; height: 26px; display: block; overflow: visible; }
 .empty { color: var(--muted); padding: 8px 4px; }
 #detail { margin-top: 14px; }
@@ -62,7 +72,7 @@ button:focus-visible, select:focus-visible, .row:focus-visible { outline: 2px so
 #detail .rat { color: var(--text-2); white-space: pre-wrap; margin: 4px 0 8px; }
 #detail ul { margin: 0; padding-left: 18px; }
 #detail li.hl { background: var(--hl); border-radius: 4px; }
-.tablewrap { overflow-x: auto; }
+.tablewrap { overflow-x: auto; max-height: 70vh; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
 th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
@@ -75,6 +85,9 @@ summary { cursor: pointer; font-weight: 600; }
   border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 5;
   font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
+footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+footer a { color: inherit; }
+a { color: var(--rise); }
 </style>
 </head>
 <body>
@@ -88,18 +101,24 @@ summary { cursor: pointer; font-weight: 600; }
       <button id="themeBtn" aria-label="Toggle dark mode">◐</button>
     </div>
   </header>
+  <div class="toolbar">
+    <form class="lookup" id="lookup">
+      <input id="lookupIn" type="text" placeholder="Patch number (14.2) or Riot patch-notes URL" aria-label="Look up a patch by number or Riot URL">
+      <button type="submit">Go</button>
+    </form>
+    <label>Model<select id="modelSel"></select></label>
+    <label>Compare with<select id="cmpSel"></select></label>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="desc" id="desc"></p>
   <div id="banner"></div>
   <div class="stats" id="stats"></div>
-  <div class="legend" aria-hidden="true">
-    <span><svg width="14" height="10"><line x1="1" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="2"/></svg>predicted interval</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>predicted Δpresence</span>
-    <span><svg width="12" height="12"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>actual Δpresence</span>
-  </div>
+  <div class="legend" aria-hidden="true" id="legend"></div>
   <div class="grid2">
     <section class="card"><h2>Expected to rise</h2><div id="rise"></div></section>
     <section class="card"><h2>Expected to fall</h2><div id="fall"></div></section>
   </div>
-  <section class="card" id="detail"><span class="muted">Select a champion to see the note lines behind the call.</span></section>
+  <section class="card" id="detail"></section>
   <details class="card">
     <summary>All champions this patch (table)</summary>
     <div class="tablewrap"><table id="tbl"></table></div>
@@ -108,6 +127,11 @@ summary { cursor: pointer; font-weight: 600; }
     <summary>Item, rune and system changes this patch</summary>
     <div class="chips" id="other"></div>
   </details>
+  <footer>
+    Presence is the share of pro games in which a champion is picked or banned; Δpresence is its change from the previous pro patch.
+    Patch notes and rationale text © Riot Games, quoted from the official patch notes for research use.
+    Patch2Meta is not endorsed by Riot Games.
+  </footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
@@ -116,7 +140,9 @@ const $ = (id) => document.getElementById(id);
 const fmt = (x) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
 const pct = (x) => x == null ? "–" : (100 * x).toFixed(1) + "%";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-let cur = DATA.patches.length - 1, selChamp = null, sortKey = "pred", sortDir = -1;
+const MODELS = Object.fromEntries(DATA.models.map((m) => [m.name, m]));
+const idxOf = Object.fromEntries(DATA.patches.map((p, i) => [p.patch, i]));
+let cur = DATA.patches.length - 1, model = DATA.models[0].name, cmp = "", selChamp = null, sortKey = "pred", sortDir = -1;
 
 function spearman(a, b) {
   const rank = (v) => { const idx = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]); const r = Array(v.length);
@@ -127,52 +153,111 @@ function spearman(a, b) {
   for (let i = 0; i < n; i++) { num += (ra[i] - ma) * (rb[i] - ma); da += (ra[i] - ma) ** 2; db += (rb[i] - ma) ** 2; }
   return da && db ? num / Math.sqrt(da * db) : null;
 }
+const pred = (c, m) => (c.p[m] || [null])[0];
+function rho(P, m) {
+  const xs = P.champs.filter((c) => c.act != null && pred(c, m) != null);
+  return xs.length > 2 ? spearman(xs.map((c) => pred(c, m)), xs.map((c) => c.act)) : null;
+}
 
-function markSvg(c, scale) {
+// Rank-only scores (e.g. crowd) are stretched to the axis; other models share the Δpresence scale.
+function scaler(P, m, scale) {
+  if (!MODELS[m] || !MODELS[m].rank) return (v) => v;
+  const mx = Math.max(1e-9, ...P.champs.map((c) => Math.abs(pred(c, m) ?? 0)));
+  return (v) => v == null ? null : v / mx * scale * 0.9;
+}
+
+function markSvg(c, scale, toM, toC) {
   const W = 100, x = (v) => 50 + 50 * Math.max(-1, Math.min(1, v / scale));
-  const col = c.pred >= 0 ? "var(--rise)" : "var(--fall)";
+  const [v, lo, hi] = c.p[model] || [null, null, null];
+  const col = v >= 0 ? "var(--rise)" : "var(--fall)";
   let s = `<svg viewBox="0 0 ${W} 26" preserveAspectRatio="none" aria-hidden="true">`;
   s += `<rect x="0" y="12" width="${W}" height="2" fill="var(--mid)"/>`;
   s += `<rect x="49.6" y="3" width="0.8" height="20" fill="var(--muted)"/>`;
-  if (c.lo != null && c.hi != null) s += `<rect x="${x(c.lo)}" y="12" width="${Math.max(0.5, x(c.hi) - x(c.lo))}" height="2" fill="${col}" opacity="0.55"/>`;
+  if (lo != null && hi != null) s += `<rect x="${x(toM(lo))}" y="12" width="${Math.max(0.5, x(toM(hi)) - x(toM(lo)))}" height="2" fill="${col}" opacity="0.55"/>`;
   s += `</svg>`;
   // markers drawn in HTML so they stay round when the svg stretches
-  const dot = `<span style="position:absolute;left:calc(${x(c.pred)}% - 6px);top:7px;width:12px;height:12px;border-radius:50%;background:${col};box-shadow:0 0 0 2px var(--surface)"></span>`;
-  const act = c.act == null ? "" : `<span style="position:absolute;left:calc(${x(c.act)}% - 6px);top:7px;width:12px;height:12px;transform:rotate(45deg) scale(.8);border:2px solid var(--text)"></span>`;
-  return `<div style="position:relative">${s}${dot}${act}</div>`;
+  const at = (val) => `left:calc(${x(val)}% - 6px);top:7px;width:12px;height:12px;position:absolute`;
+  const dot = v == null ? "" : `<span style="${at(toM(v))};border-radius:50%;background:${col};box-shadow:0 0 0 2px var(--surface)"></span>`;
+  const cv = cmp ? pred(c, cmp) : null;
+  const ring = cv == null ? "" : `<span style="${at(toC(cv))};border-radius:50%;border:2.5px solid var(--cmp)"></span>`;
+  const act = c.act == null ? "" : `<span style="${at(c.act)};transform:rotate(45deg) scale(.8);border:2px solid var(--text)"></span>`;
+  return `<div style="position:relative">${s}${ring}${dot}${act}</div>`;
 }
 
-function row(c, scale) {
+function row(c, scale, toM, toC) {
+  const cv = cmp ? pred(c, cmp) : null;
   return `<div class="row${selChamp === c.c ? " sel" : ""}" tabindex="0" data-c="${esc(c.c)}">
     <div class="name">${esc(c.c)}<small>${esc(c.role || "")} · ${pct(c.prev)} before</small></div>
-    ${markSvg(c, scale)}
-    <div class="nums">${fmt(c.pred)}<br><span class="act">${c.act == null ? "" : "actual " + fmt(c.act)}</span></div></div>`;
+    ${markSvg(c, scale, toM, toC)}
+    <div class="nums">${fmt(pred(c, model))}${cmp ? `<span class="sub" style="color:var(--cmp)">${esc(cmp)} ${fmt(cv)}</span>` : ""}<span class="sub">${c.act == null ? "" : "actual " + fmt(c.act)}</span></div></div>`;
+}
+
+function legend() {
+  const items = [
+    `<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${esc(model)}</span>`,
+    `<span><svg width="14" height="10"><line x1="1" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="2"/></svg>interval, where given</span>`,
+  ];
+  if (cmp) items.push(`<span style="color:var(--cmp)"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>${esc(cmp)}</span>`);
+  items.push(`<span><svg width="12" height="12"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>actual Δpresence</span>`);
+  $("legend").innerHTML = items.join("");
+}
+
+function setHash() {
+  const P = DATA.patches[cur], q = new URLSearchParams({p: P.patch, m: model});
+  if (cmp) q.set("c", cmp);
+  history.replaceState(null, "", "#" + q.toString());
 }
 
 function render() {
   const P = DATA.patches[cur];
   $("patchSel").value = cur;
-  $("banner").innerHTML = DATA.model === "FAKE"
-    ? `<p class="banner"><strong>Fake predictions.</strong> These numbers are placeholders built from the notes and last patch's stats, for laying out the page. Real forecasts replace them after the model freeze.</p>` : "";
-  const withAct = P.champs.filter((c) => c.act != null);
-  const rho = withAct.length > 2 ? spearman(withAct.map((c) => c.pred), withAct.map((c) => c.act)) : null;
+  $("modelSel").value = model;
+  $("cmpSel").innerHTML = `<option value="">None</option>` + DATA.models.filter((m) => m.name !== model)
+    .map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+  if (cmp === model) cmp = "";
+  $("cmpSel").value = cmp;
+  $("cmpSel").disabled = DATA.models.length < 2;
+  $("desc").innerHTML = [model, cmp].filter(Boolean).map((m) => MODELS[m].desc ? `<strong>${esc(m)}</strong>: ${esc(MODELS[m].desc)}.` : "").join(" ");
+  legend();
+  setHash();
+
+  const banners = [];
+  if (DATA.fake) banners.push(`<p class="banner"><strong>Fake predictions.</strong> This build includes placeholder numbers made from the notes, for laying out the page. Do not share it.</p>`);
+  if (P.status === "forecast") banners.push(`<p class="banner info"><strong>Forecast.</strong> Actual changes for patch ${esc(P.patch)} are not in the dataset yet.</p>`);
+  if (P.status === "test") banners.push(`<p class="banner info">Patch ${esc(P.patch)} is in the held-out 2026 test set: actual changes stay hidden until the final evaluation.</p>`);
+  $("banner").innerHTML = banners.join("");
+
+  const has = P.models.includes(model);
+  const rM = has ? rho(P, model) : null, rC = cmp && P.models.includes(cmp) ? rho(P, cmp) : null;
   const changed = P.champs.filter((c) => c.notes.length).length;
+  const rhoTxt = rM == null ? `<small>${P.status === "test" ? "hidden until the final evaluation" : P.status === "forecast" ? "no actuals yet" : "–"}</small>`
+    : rM.toFixed(3) + (rC != null ? ` <small style="color:var(--cmp)">${esc(cmp)} ${rC.toFixed(3)}</small>` : "");
   $("stats").innerHTML = [
-    ["Pro patch", `${P.patch} <span class="muted" style="font-size:13px">from ${P.prev}</span>`],
-    ["Notes covered", P.riot.join(", ")],
+    ["Pro patch", `${esc(P.patch)} <small>from ${esc(P.prev)}</small>`],
+    ["Notes covered", P.riot.map(esc).join(", ") + (P.url ? ` <small><a href="${esc(P.url)}" target="_blank" rel="noopener">notes ↗</a></small>` : "")],
     ["Champions changed", changed],
-    ["Pro games", P.games.toLocaleString()],
-    ["Spearman, pred vs actual", rho == null ? `<span class="muted" style="font-size:14px">${P.split === "test" ? "hidden until freeze" : "no actuals"}</span>` : rho.toFixed(3)],
-    ["Predictions", DATA.model],
+    ["Pro games", P.status === "forecast" && !P.games ? "–" : P.games.toLocaleString()],
+    ["Rank agreement with actual (Spearman)", rhoTxt],
   ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 
-  const sorted = [...P.champs].sort((a, b) => b.pred - a.pred);
-  const rise = sorted.filter((c) => c.pred > 0).slice(0, 10);
-  const fall = sorted.filter((c) => c.pred < 0).reverse().slice(0, 10);
-  const vals = [...rise, ...fall].flatMap((c) => [c.pred, c.lo, c.hi, c.act]).filter((v) => v != null).map(Math.abs);
-  const scale = Math.max(0.05, ...vals) * 1.05;
-  $("rise").innerHTML = rise.map((c) => row(c, scale)).join("") || `<div class="empty">No champion expected to rise.</div>`;
-  $("fall").innerHTML = fall.map((c) => row(c, scale)).join("") || `<div class="empty">No champion expected to fall.</div>`;
+  if (!has) {
+    const others = P.models.map((m) => `<button data-m="${esc(m)}">${esc(m)}</button>`).join(" ");
+    const msg = `<div class="empty">${esc(model)} has no predictions for patch ${esc(P.patch)}. Available: ${others}</div>`;
+    $("rise").innerHTML = msg; $("fall").innerHTML = "";
+    document.querySelectorAll("#rise button").forEach((b) => b.onclick = () => { model = b.dataset.m; render(); });
+  } else {
+    const sorted = P.champs.filter((c) => pred(c, model) != null).sort((a, b) => pred(b, model) - pred(a, model));
+    const rise = sorted.filter((c) => pred(c, model) > 0).slice(0, 10);
+    const fall = sorted.filter((c) => pred(c, model) < 0).reverse().slice(0, 10);
+    const shown = [...rise, ...fall];
+    const isRank = (m) => m && MODELS[m].rank;
+    const vals = shown.flatMap((c) => [...(isRank(model) ? [] : c.p[model]), isRank(cmp) || !cmp ? null : pred(c, cmp), c.act])
+      .filter((v) => v != null).map(Math.abs);
+    const scale = Math.max(0.05, ...vals) * 1.05;
+    const toM = scaler(P, model, scale), toC = cmp ? scaler(P, cmp, scale) : (v) => v;
+    $("rise").innerHTML = rise.map((c) => row(c, scale, toM, toC)).join("") || `<div class="empty">No champion expected to rise.</div>`;
+    $("fall").innerHTML = fall.map((c) => row(c, scale, toM, toC)).join("") || `<div class="empty">No champion expected to fall.</div>`;
+  }
   document.querySelectorAll(".row").forEach((el) => {
     const c = P.champs.find((x) => x.c === el.dataset.c);
     el.onclick = () => { selChamp = c.c; render(); };
@@ -182,43 +267,91 @@ function render() {
   });
 
   const sc = P.champs.find((c) => c.c === selChamp);
+  const showW = DATA.attribution === model;
+  const iv = (c, m) => { const v = c.p[m]; return !v ? "–" : fmt(v[0]) + (v[1] != null ? ` (${fmt(v[1])} to ${fmt(v[2])})` : ""); };
   $("detail").innerHTML = !sc ? `<span class="muted">Select a champion to see the note lines behind the call.</span>` :
-    `<h2>${esc(sc.c)}: predicted ${fmt(sc.pred)}${sc.lo != null ? ` (${fmt(sc.lo)} to ${fmt(sc.hi)})` : ""}${sc.act != null ? `, actual ${fmt(sc.act)}` : ""}</h2>` +
+    `<h2>${esc(sc.c)}: ${esc(model)} ${iv(sc, model)}${cmp ? `, ${esc(cmp)} ${iv(sc, cmp)}` : ""}${sc.act != null ? `, actual ${fmt(sc.act)}` : ""}</h2>` +
     (sc.notes.length ? sc.notes.map((b) => {
-      const ws = b.lines.map((l) => l.w).filter((w) => w != null).sort((a, b) => b - a);
+      const ws = showW ? b.lines.map((l) => l.w).filter((w) => w != null).sort((a, b) => b - a) : [];
       const cut = ws.length ? ws[Math.min(2, ws.length - 1)] : Infinity;
       return `<div class="block"><strong>Patch ${esc(b.patch)}</strong>${b.rationale ? `<p class="rat">${esc(b.rationale)}</p>` : `<p class="rat muted">No rationale.</p>`}
-        <ul>${b.lines.map((l) => `<li class="${l.w != null && l.w >= cut ? "hl" : ""}">${esc(l.t)}${l.w != null ? ` <span class="muted">(${l.w.toFixed(2)})</span>` : ""}</li>`).join("")}</ul></div>`;
+        <ul>${b.lines.map((l) => `<li class="${showW && l.w != null && l.w >= cut ? "hl" : ""}">${esc(l.t)}${showW && l.w != null ? ` <span class="muted">(${l.w.toFixed(2)})</span>` : ""}</li>`).join("")}</ul></div>`;
     }).join("") : `<p class="muted">No change to ${esc(sc.c)} in these notes; the call comes from other changes and last patch's statistics.</p>`);
 
-  const cols = [["c", "Champion"], ["role", "Role"], ["prev", "Presence before"], ["pred", "Predicted Δ"], ["lo", "Low"], ["hi", "High"], ["act", "Actual Δ"], ["n", "Changed"]];
-  const rows = P.champs.map((c) => ({...c, n: c.notes.length ? "yes" : ""}));
+  const cols = [["c", "Champion"], ["role", "Role"], ["prev", "Presence before"], ["pred", `${model} Δ`], ["lo", "Low"], ["hi", "High"]];
+  if (cmp) cols.push(["cmp", `${cmp} Δ`]);
+  cols.push(["act", "Actual Δ"], ["n", "Changed"]);
+  const rows = P.champs.map((c) => { const v = c.p[model] || [null, null, null];
+    return {c: c.c, role: c.role, prev: c.prev, pred: v[0], lo: v[1], hi: v[2], cmp: cmp ? pred(c, cmp) : null, act: c.act, n: c.notes.length ? "yes" : ""}; });
   rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1;
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir; });
-  $("tbl").innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-k="${k}">${l}${k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>` +
-    `<tbody>${rows.map((c) => `<tr><td>${esc(c.c)}</td><td>${esc(c.role)}</td><td>${pct(c.prev)}</td><td>${fmt(c.pred)}</td><td>${fmt(c.lo)}</td><td>${fmt(c.hi)}</td><td>${fmt(c.act)}</td><td>${c.n}</td></tr>`).join("")}</tbody>`;
-  document.querySelectorAll("#tbl th").forEach((th) => th.onclick = () => {
-    const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : (k === "c" || k === "role" ? 1 : -1); sortKey = k; render(); });
-  $("other").innerHTML = P.other.map((o) => `<span class="chip">${esc(o.name)} <span class="muted">${o.kind} · ${esc(o.patch)}</span></span>`).join("") || `<span class="muted">None.</span>`;
+  const cell = (r, k) => k === "c" || k === "role" || k === "n" ? esc(r[k]) : k === "prev" ? pct(r[k]) : fmt(r[k]);
+  $("tbl").innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" tabindex="0" aria-sort="${k === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${esc(l)}${k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>` +
+    `<tbody>${rows.map((r) => `<tr>${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  document.querySelectorAll("#tbl th").forEach((th) => {
+    const go = () => { const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : (k === "c" || k === "role" ? 1 : -1); sortKey = k; render(); };
+    th.onclick = go; th.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+  $("other").innerHTML = P.other.map((o) => `<span class="chip">${esc(o.name)} <span class="muted">${esc(o.kind)} · ${esc(o.patch)}</span></span>`).join("") || `<span class="muted">None.</span>`;
 }
 
 function showTip(e, c) {
   const t = $("tip");
-  t.innerHTML = `<strong>${esc(c.c)}</strong><br>Predicted ${fmt(c.pred)}${c.lo != null ? `<br>Interval ${fmt(c.lo)} to ${fmt(c.hi)}` : ""}<br>Actual ${c.act == null ? "not shown" : fmt(c.act)}<br>Presence before ${pct(c.prev)}`;
+  const iv = (m) => { const v = c.p[m]; return !v ? "–" : fmt(v[0]) + (v[1] != null ? ` (${fmt(v[1])} to ${fmt(v[2])})` : ""); };
+  t.innerHTML = `<strong>${esc(c.c)}</strong><br>${esc(model)} ${iv(model)}${cmp ? `<br>${esc(cmp)} ${iv(cmp)}` : ""}<br>Actual ${c.act == null ? "not shown" : fmt(c.act)}<br>Presence before ${pct(c.prev)}`;
   t.style.display = "block";
   const x = Math.min(e.clientX + 14, window.innerWidth - t.offsetWidth - 8);
   t.style.left = x + "px"; t.style.top = (e.clientY + 14) + "px";
 }
 function hideTip() { $("tip").style.display = "none"; }
 
-$("patchSel").innerHTML = DATA.patches.map((p, i) => `<option value="${i}">${p.patch} (${p.date}${p.split === "test" ? ", test" : p.split === "dev" ? ", dev" : ""})</option>`).join("");
+// Look-up: a pro or Riot patch number, a client version, or a Riot patch-notes URL. Returns the matched key and
+// the pro patch whose notes cover it.
+function resolve(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return null;
+  if (/^https?:\/\/|leagueoflegends\.com/.test(q)) {
+    const slug = q.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+    return DATA.lookup[slug] ? {key: null, patch: DATA.lookup[slug]} : null;
+  }
+  q = q.replace(/^(patch|v)\s*/, "");
+  const m = q.match(/^(\d+)\.(\d+)$/);  // 26.1 -> 26.01, 14.02 -> 14.2
+  for (const k of [q, ...(m ? [`${m[1]}.${m[2].padStart(2, "0")}`, `${m[1]}.${+m[2]}`] : [])])
+    if (DATA.lookup[k]) return {key: k, patch: DATA.lookup[k]};
+  return null;
+}
+function go(patch) { if (patch in idxOf) { cur = idxOf[patch]; selChamp = null; render(); return true; } return false; }
+
+$("lookup").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("lookupIn").value, hit = resolve(q);
+  if (hit && go(hit.patch)) {
+    const P = DATA.patches[cur], riot = P.riot.find((r) => r.toLowerCase() === hit.key);
+    $("msg").style.color = "var(--text-2)";
+    $("msg").textContent = riot && riot !== P.patch ? `Pro play skipped patch ${riot}; its notes are part of pro patch ${P.patch}.` : "";
+  } else {
+    $("msg").style.color = "var(--fall)";
+    $("msg").textContent = q.trim() ? "No pro patch with predictions covers that. Try a number like 14.2 or a leagueoflegends.com patch-notes link." : "";
+  }
+};
+$("patchSel").innerHTML = DATA.patches.map((p, i) => `<option value="${i}">${p.patch} (${p.date}${p.status === "test" ? ", test" : p.status === "forecast" ? ", forecast" : p.split === "dev" ? ", dev" : ""})</option>`).join("");
+$("modelSel").innerHTML = DATA.models.map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
 $("patchSel").onchange = (e) => { cur = +e.target.value; selChamp = null; render(); };
+$("modelSel").onchange = (e) => { model = e.target.value; render(); };
+$("cmpSel").onchange = (e) => { cmp = e.target.value; render(); };
 $("prevBtn").onclick = () => { if (cur > 0) { cur--; selChamp = null; render(); } };
 $("nextBtn").onclick = () => { if (cur < DATA.patches.length - 1) { cur++; selChamp = null; render(); } };
 $("themeBtn").onclick = () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = dark ? "light" : "dark";
 };
+(function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (MODELS[q.get("m")]) model = q.get("m");
+  if (MODELS[q.get("c")]) cmp = q.get("c");
+  if (q.get("p") in idxOf) cur = idxOf[q.get("p")];
+  else { const last = DATA.patches.map((p) => p.models.includes(model)).lastIndexOf(true); if (last >= 0) cur = last; }
+})();
 render();
 </script>
 </body>
