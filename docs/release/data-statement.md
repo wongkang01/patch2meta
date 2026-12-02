@@ -25,7 +25,7 @@ It was built to study whether a model can forecast how the pro meta shifts from 
 
 - **Why these texts:** patch notes are the only public, patch-day description of what changes. The project asks how much the prose (especially Riot's stated rationale) adds over the parsed numbers, so every patch since 9.1 is included and nothing is selected by outcome.
 - **Unit:** one block per heading in a patch's notes, because pro presence is per champion and most notes are organised per champion, item, rune or system.
-- **Patches:** 192 Riot patches. Pro patches with fewer than 100 pro games are merged with the next one: a pro patch then covers every Riot patch since the previous kept pro patch (174 kept pro patches).
+- **Patches:** 192 Riot patches with parsed notes in `changes.jsonl` (194 rows in `patch_map.csv`, including hotfix sub-patches `10.16b` and `10.25b`). Pro patches with fewer than 100 pro games (20) are merged with the next one: a pro patch then covers every Riot patch since the previous kept pro patch (174 kept pro patches; 173 with a prior kept patch for Δpresence).
 - **Splits:** 2019–2024 train (130 pro patches), 2025 dev (24), 2026 test (19); the latest pro patch, 26.22, has no split yet. 2026 labels are held out of the release until the project's single test run.
 - **Pro games:** all tournaments with patch information, 2019-01-12 to 2026-11-16, 2,402 tournaments. Major-league-only results are a secondary analysis, not a separate file.
 
@@ -67,6 +67,7 @@ Agreement on the 100 gold blocks:
 | | Change type | Intent |
 |---|---|---|
 | `human` vs `gold` | 0.94 (κ 0.92) | 0.74 (κ 0.65) |
+| `qwen/qwen3-32b` vs `human` (fully LLM-independent) | 0.95 (κ 0.94) | 0.69 (κ 0.58) |
 | `qwen/qwen3-32b` vs `gold` | 0.95 (κ 0.94) | 0.80 (κ 0.73) |
 
 Because 53 gold labels come from agreement between a human and an LLM, the gold set is not fully independent of LLM judgement.
@@ -126,5 +127,5 @@ Annotators are students on the project team and were not paid separately.
 
 - **Presence:** share of a patch's pro games in which a champion was picked or banned.
 - **Pro patch:** a Riot patch with at least 100 pro games, plus any skipped Riot patches since the previous one.
-- **Fearless draft:** a series format where a champion picked in one game cannot be picked again by the same team in that series.
+- **Fearless draft:** a series format where champions picked in earlier games cannot be picked again in the same series—by either team under Hard Fearless (the 2025–2026 major-league standard), or by the same team under earlier Soft Fearless formats.
 - **Block:** one heading in a patch's notes (a champion, item, rune or system), with its change lines and rationale.

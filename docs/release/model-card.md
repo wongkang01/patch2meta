@@ -43,6 +43,7 @@ Performance is reported separately for:
 - **Changed vs unchanged champions:** champions directly changed in the notes vs champions only affected through others' changes, items or systems.
 - **Draft format:** Standard vs Fearless-heavy patches (2025 onward).
 - **New champions:** scored as their own stratum, outside the headline numbers.
+- **Disabled / pro-illegal champions:** compiled from Riot's public disable notices and scored as their own stratum alongside new champions.
 - **Tournament tier:** all tournaments (primary) and major leagues only (secondary).
 
 ## Metrics

@@ -96,32 +96,19 @@ def refuse_if_todo(path: Path) -> None:
         raise SystemExit(1)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
-    ap.add_argument("--include-test", action="store_true")
-    ap.add_argument(
-        "--no-rationale", action="store_true", help="omit Riot rationale prose (keep riot_url links only)"
-    )
-    ap.add_argument("--push", metavar="REPO_ID")
-    ap.add_argument("--push-model", metavar="REPO_ID", help="upload --model-dir as a model repo")
-    ap.add_argument("--model-dir", type=Path, help="saved model folder (weights, config, tokenizer)")
-    args = ap.parse_args()
-    if args.push_model and not args.model_dir:
-        ap.error("--push-model needs --model-dir")
-
+def build_dataset(pro_dir: Path, include_test: bool, no_rationale: bool) -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
 
-    pm = pd.read_csv(args.pro_dir / "patch_map.csv", dtype={"patch": str})
+    pm = pd.read_csv(pro_dir / "patch_map.csv", dtype={"patch": str})
     riot_url = {r.patch: r.riot_url for r in pm.itertuples() if isinstance(r.riot_url, str)}
     n_blocks = 0
     last = ""
     with (OUT / "changes.jsonl").open("w") as f:
-        for line in Path("data/processed/changes.jsonl").read_text().splitlines():
+        for line in (pro_dir / "changes.jsonl").read_text().splitlines():
             b = json.loads(line)
-            if args.no_rationale:
+            if no_rationale:
                 b["rationale"] = None
             b["wiki_url"] = WIKI.format(patch=b["patch"])
             b["riot_url"] = riot_url.get(b["patch"])
@@ -129,7 +116,7 @@ def main() -> None:
             n_blocks += 1
             last = b["patch"]
 
-    labels_src = Path("data/processed/block_labels.jsonl")
+    labels_src = pro_dir / "block_labels.jsonl"
     n_labels = 0
     if labels_src.exists():
         shutil.copy(labels_src, OUT / "block_labels.jsonl")
@@ -137,22 +124,22 @@ def main() -> None:
     else:
         print("no block_labels.jsonl yet; the release goes out without it")
 
-    gold_src = args.pro_dir / "gold_labels.jsonl"
+    gold_src = pro_dir / "gold_labels.jsonl"
     n_gold = 0
     if gold_src.exists():
         shutil.copy(gold_src, OUT / "gold_labels.jsonl")
         n_gold = sum(1 for _ in gold_src.open())
     shutil.copy(DATA_STATEMENT, OUT / "DATA_STATEMENT.md")
 
-    champ = pd.read_parquet(args.pro_dir / "labels.parquet")
+    champ = pd.read_parquet(pro_dir / "labels.parquet")
     test = Path("data/private/labels_test.parquet")
-    if args.include_test and test.exists():
+    if include_test and test.exists():
         champ = pd.concat([champ, pd.read_parquet(test)], ignore_index=True)
     champ.to_parquet(OUT / "champion_patch.parquet", index=False)
 
     test_note = (
         "Includes the 2026 test patches."
-        if args.include_test
+        if include_test
         else "2026 patches are held out until the project's test run and will be added after it."
     )
     (OUT / "README.md").write_text(
@@ -173,6 +160,43 @@ def main() -> None:
         if todos(doc):
             print(f"  {doc}: {len(todos(doc))} TODO line(s) left")
 
+
+def push_model(repo_id: str, model_dir: Path) -> None:
+    refuse_if_todo(MODEL_CARD)
+    if not model_dir.is_dir():
+        raise SystemExit(f"{model_dir} is not a folder")
+    from huggingface_hub import HfApi
+
+    load_dotenv()
+    api = HfApi()
+    api.create_repo(repo_id, exist_ok=True)
+    api.upload_folder(repo_id=repo_id, folder_path=model_dir, commit_message="Patch2Meta model")
+    api.upload_file(
+        path_or_fileobj=str(MODEL_CARD),
+        path_in_repo="README.md",
+        repo_id=repo_id,
+        commit_message="Model card",
+    )
+    print(f"pushed to https://huggingface.co/{repo_id}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
+    ap.add_argument("--include-test", action="store_true")
+    ap.add_argument(
+        "--no-rationale", action="store_true", help="omit Riot rationale prose (keep riot_url links only)"
+    )
+    ap.add_argument("--push", metavar="REPO_ID")
+    ap.add_argument("--push-model", metavar="REPO_ID", help="upload --model-dir as a model repo")
+    ap.add_argument("--model-dir", type=Path, help="saved model folder (weights, config, tokenizer)")
+    args = ap.parse_args(argv)
+    if args.push_model and not args.model_dir:
+        ap.error("--push-model needs --model-dir")
+
+    if not args.push_model or args.push:
+        build_dataset(args.pro_dir, args.include_test, args.no_rationale)
+
     if args.push:
         refuse_if_todo(DATA_STATEMENT)
         from huggingface_hub import HfApi
@@ -186,24 +210,7 @@ def main() -> None:
         print(f"pushed to https://huggingface.co/datasets/{args.push}")
 
     if args.push_model:
-        from huggingface_hub import HfApi
-
-        refuse_if_todo(MODEL_CARD)
-        if not args.model_dir.is_dir():
-            raise SystemExit(f"{args.model_dir} is not a folder")
-        load_dotenv()
-        api = HfApi()
-        api.create_repo(args.push_model, exist_ok=True)
-        api.upload_folder(
-            repo_id=args.push_model, folder_path=args.model_dir, commit_message="Patch2Meta model"
-        )
-        api.upload_file(
-            path_or_fileobj=str(MODEL_CARD),
-            path_in_repo="README.md",
-            repo_id=args.push_model,
-            commit_message="Model card",
-        )
-        print(f"pushed to https://huggingface.co/{args.push_model}")
+        push_model(args.push_model, args.model_dir)
 
 
 if __name__ == "__main__":
