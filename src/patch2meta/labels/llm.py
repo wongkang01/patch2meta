@@ -15,7 +15,9 @@ Usage: uv run python -m patch2meta.labels.llm --scope sample|all [--tag v1] [--m
        [--direct] [--dry-run]
 Free Qwen3 on a Google Colab T4 GPU: notebooks/labels_colab.ipynb serves Qwen/Qwen3-8B-AWQ with vLLM and runs
   --backend vllm --scope sample --labels-dir <Drive folder>
-With vllm, groups are smaller (5 blocks) and the schema lists each block of the group with the types its kind
+OpenRouter (OPENROUTER_API_KEY in .env), e.g. Qwen3-32B with 8 requests at once:
+  --backend openrouter --scope all --workers 8   (default model qwen/qwen3-32b, 10 blocks per request)
+With vllm or openrouter, groups are smaller (5 or 10 blocks) and the schema lists each block of the group with the types its kind
 allows, so an 8B model cannot drop, repeat or misspell a block. Output: <labels-dir>/<model>-<tag>.jsonl, e.g. Qwen_Qwen3-8B-AWQ-v1.jsonl.
 """
 
@@ -133,21 +135,22 @@ def chunk_id(ids: list[str]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scope", choices=["sample", "all"], required=True)
-    ap.add_argument("--backend", choices=["anthropic", "vllm"], default="anthropic")
-    ap.add_argument("--model", help="anthropic: default claude-opus-5-5; vllm: default Qwen/Qwen3-8B-AWQ")
+    ap.add_argument("--backend", choices=["anthropic", "vllm", "openrouter"], default="anthropic")
+    ap.add_argument(
+        "--model",
+        help="anthropic: default claude-opus-5-5; vllm: Qwen/Qwen3-8B-AWQ; openrouter: qwen/qwen3-32b",
+    )
     ap.add_argument(
         "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
     )
-    ap.add_argument("--max-tokens", type=int, default=3000, help="vllm: output tokens per group")
-    ap.add_argument(
-        "--workers", type=int, default=1, help="vllm: requests sent at once (the server batches them)"
-    )
+    ap.add_argument("--max-tokens", type=int, default=3000, help="vllm, openrouter: output tokens per group")
+    ap.add_argument("--workers", type=int, default=1, help="vllm, openrouter: requests sent at once")
     ap.add_argument("--labels-dir", type=Path, default=LABELS, help="where the labels and the cache go")
     ap.add_argument(
         "--tag", default="v1", help="names this prompt version; change it after editing the guideline"
     )
     ap.add_argument("--effort", default="low")
-    ap.add_argument("--per-request", type=int, help="blocks per request (default 20, vllm 5)")
+    ap.add_argument("--per-request", type=int, help="blocks per request (default 20, vllm 5, openrouter 10)")
     ap.add_argument("--llm-all", action="store_true", help="also send blocks with no gameplay line")
     ap.add_argument(
         "--direct", action="store_true", help="plain API calls instead of a batch (2x price, fast)"
@@ -156,9 +159,13 @@ def main() -> None:
         "--dry-run", action="store_true", help="print the cost estimate and one prompt, send nothing"
     )
     args = ap.parse_args()
-    vllm = args.backend == "vllm"
-    args.model = args.model or ("Qwen/Qwen3-8B-AWQ" if vllm else llm.DEFAULT_MODEL)
-    args.per_request = args.per_request or (5 if vllm else 20)
+    vllm = args.backend in ("vllm", "openrouter")  # both are OpenAI-compatible chat endpoints
+    if args.backend == "openrouter":
+        args.base_url = llm.OPENROUTER
+    defaults = {"vllm": ("Qwen/Qwen3-8B-AWQ", 5), "openrouter": ("qwen/qwen3-32b", 10)}
+    model, per = defaults.get(args.backend, (llm.DEFAULT_MODEL, 20))
+    args.model = args.model or model
+    args.per_request = args.per_request or per
 
     run = f"{safe(args.model)}-{args.tag}"
     cache = args.labels_dir / "cache" / f"{run}.jsonl"
