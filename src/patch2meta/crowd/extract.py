@@ -9,10 +9,12 @@ Writes data/crowd/calls_<model>.jsonl (local): one row per thread with its calls
 Usage: uv run python -m patch2meta.crowd.extract [--pro-dir data/processed] [--dry-run] [--direct]
 Free Qwen3 on a Google Colab T4 GPU: notebooks/crowd_colab.ipynb serves Qwen/Qwen3-8B-AWQ with vLLM and runs
   --backend vllm --model Qwen/Qwen3-8B-AWQ --out-dir <Drive folder>
+OpenRouter (OPENROUTER_API_KEY in .env): --backend openrouter --workers 4 (default model qwen/qwen3-32b)
 The longest thread is ~20k tokens with 250 comments, well inside Qwen3's 40,960-token context.
 """
 
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -44,12 +46,17 @@ SCHEMA_ITEM = {
 }
 
 
-def schema(champions: list[str]) -> dict:
+def schema(champions: list[str], max_items: int | None = None) -> dict:
+    """A list of calls in any order. On OpenRouter (max_items=60): Qwen3-32B with keyed_schema skipped to
+    champions late in the alphabet, since a keyed object must be written in schema order."""
     item = json.loads(json.dumps(SCHEMA_ITEM))
     item["properties"]["champion"]["enum"] = champions
+    calls_ = {"type": "array", "items": item}
+    if max_items:
+        calls_["maxItems"] = max_items
     return {
         "type": "object",
-        "properties": {"calls": {"type": "array", "items": item}},
+        "properties": {"calls": calls_},
         "required": ["calls"],
         "additionalProperties": False,
     }
@@ -79,12 +86,32 @@ def keyed_schema(champions: list[str]) -> dict:
     }
 
 
+PAD_RUN = 5
+
+
+def drop_padding(rows: list[dict]) -> list[dict]:
+    """Remove padding from a list answer: runs of PAD_RUN or more consecutive entries with at most one call
+    each, in alphabetical order. Qwen3-32B sometimes walks the champion list after its real calls, giving
+    every champion a single invented call; real calls are not written alphabetically."""
+    pad = set()
+    for i in range(len(rows) - PAD_RUN + 1):
+        w = rows[i : i + PAD_RUN]
+        small = all(x["winner"] + x["loser"] <= 1 for x in w)
+        if small and all(a["champion"] < b["champion"] for a, b in itertools.pairwise(w)):
+            pad.update(range(i, i + PAD_RUN))
+    return [r for i, r in enumerate(rows) if i not in pad]
+
+
 def calls(output: dict) -> list[dict]:
     """The calls as a list of {champion, winner, loser}, from either schema; champions judged by no comment
     are dropped."""
     c = output["calls"]
-    rows = [{"champion": k, **v} for k, v in c.items()] if isinstance(c, dict) else c
-    return [r for r in rows if r["winner"] or r["loser"]]
+    # a keyed answer is alphabetical by construction and cannot pad, so only lists are checked
+    rows = [{"champion": k, **v} for k, v in c.items()] if isinstance(c, dict) else drop_padding(c)
+    first: dict[str, dict] = {}
+    for r in rows:  # a repeated champion is a model slip, not more votes: keep its first entry
+        first.setdefault(r["champion"], r)
+    return [r for r in first.values() if r["winner"] or r["loser"]]
 
 
 def thread_text(t: dict, max_comments: int) -> tuple[str, int]:
@@ -110,20 +137,26 @@ def safe(model: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pro-dir", type=Path, default=Path("data/processed"))
-    ap.add_argument("--backend", choices=["anthropic", "vllm"], default="anthropic")
-    ap.add_argument("--model", help="anthropic: default claude-opus-5-5; vllm: default Qwen/Qwen3-8B-AWQ")
+    ap.add_argument("--backend", choices=["anthropic", "vllm", "openrouter"], default="anthropic")
+    ap.add_argument(
+        "--model", help="anthropic: claude-opus-5-5; vllm: Qwen/Qwen3-8B-AWQ; openrouter: qwen/qwen3-32b"
+    )
     ap.add_argument(
         "--base-url", default="http://localhost:8000/v1", help="vllm: the server's OpenAI endpoint"
     )
-    ap.add_argument("--max-tokens", type=int, default=6000, help="vllm: output tokens per thread")
-    ap.add_argument("--workers", type=int, default=2, help="vllm: threads sent at once")
+    ap.add_argument("--max-tokens", type=int, default=6000, help="vllm, openrouter: output tokens per thread")
+    ap.add_argument("--workers", type=int, default=2, help="vllm, openrouter: threads sent at once")
     ap.add_argument("--effort", default="low", help="anthropic only")
     ap.add_argument("--max-comments", type=int, default=250)
     ap.add_argument("--direct", action="store_true", help="anthropic only: no batch")
     ap.add_argument("--out-dir", type=Path, default=OUT, help="where calls_<model>.jsonl and the cache go")
+    ap.add_argument("--limit", type=int, help="send at most this many threads (a test run)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    args.model = args.model or ("Qwen/Qwen3-8B-AWQ" if args.backend == "vllm" else llm.DEFAULT_MODEL)
+    defaults = {"vllm": "Qwen/Qwen3-8B-AWQ", "openrouter": "qwen/qwen3-32b"}
+    args.model = args.model or defaults.get(args.backend, llm.DEFAULT_MODEL)
+    if args.backend == "openrouter":
+        args.base_url = llm.OPENROUTER
 
     champions = sorted(
         pd.read_parquet(args.pro_dir / "prepatch_stats.parquet", columns=["champion"]).champion.unique()
@@ -140,6 +173,9 @@ def main() -> None:
     cache = args.out_dir / "cache" / f"{safe(args.model)}.jsonl"
     done = llm.load_cache(cache)
     todo = [j for j in jobs if j.custom_id not in done]
+    if args.limit is not None:
+        jobs = [j for j in jobs if j.custom_id in done] + todo[: args.limit]
+        todo = todo[: args.limit]
     print(f"{len(threads)} threads, {len(todo)} to send")
     longest = max((len(j.system) + len(j.user) for j in jobs), default=0) / 3.5
     print(f"longest prompt ~{longest:,.0f} tokens")
@@ -150,10 +186,10 @@ def main() -> None:
             print("\n--- first thread ---\n" + todo[0].user[:3000])
         return
 
-    if args.backend == "vllm":
+    if args.backend in ("vllm", "openrouter"):
         results = llm.run_openai(
             jobs,
-            keyed_schema(champions),
+            keyed_schema(champions) if args.backend == "vllm" else schema(champions, max_items=60),
             cache,
             model=args.model,
             base_url=args.base_url,
