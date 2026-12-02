@@ -215,6 +215,7 @@ function render() {
   $("cmpSel").innerHTML = `<option value="">None</option>` + DATA.models.filter((m) => m.name !== model)
     .map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
   if (cmp === model) cmp = "";
+  if (!cmp && sortKey === "cmp") sortKey = "pred";
   $("cmpSel").value = cmp;
   $("cmpSel").disabled = DATA.models.length < 2;
   $("desc").innerHTML = [model, cmp].filter(Boolean).map((m) => MODELS[m].desc ? `<strong>${esc(m)}</strong>: ${esc(MODELS[m].desc)}.` : "").join(" ");
@@ -278,8 +279,9 @@ function render() {
         <ul>${b.lines.map((l) => `<li class="${showW && l.w != null && l.w >= cut ? "hl" : ""}">${esc(l.t)}${showW && l.w != null ? ` <span class="muted">(${l.w.toFixed(2)})</span>` : ""}</li>`).join("")}</ul></div>`;
     }).join("") : `<p class="muted">No change to ${esc(sc.c)} in these notes; the call comes from other changes and last patch's statistics.</p>`);
 
-  const cols = [["c", "Champion"], ["role", "Role"], ["prev", "Presence before"], ["pred", `${model} Δ`], ["lo", "Low"], ["hi", "High"]];
-  if (cmp) cols.push(["cmp", `${cmp} Δ`]);
+  const colLabel = (m) => `${m} ${MODELS[m] && MODELS[m].rank ? "score" : "Δ"}`;
+  const cols = [["c", "Champion"], ["role", "Role"], ["prev", "Presence before"], ["pred", colLabel(model)], ["lo", "Low"], ["hi", "High"]];
+  if (cmp) cols.push(["cmp", colLabel(cmp)]);
   cols.push(["act", "Actual Δ"], ["n", "Changed"]);
   const rows = P.champs.map((c) => { const v = c.p[model] || [null, null, null];
     return {c: c.c, role: c.role, prev: c.prev, pred: v[0], lo: v[1], hi: v[2], cmp: cmp ? pred(c, cmp) : null, act: c.act, n: c.notes.length ? "yes" : ""}; });
@@ -305,19 +307,22 @@ function showTip(e, c) {
 }
 function hideTip() { $("tip").style.display = "none"; }
 
-// Look-up: a pro or Riot patch number, a client version, or a Riot patch-notes URL. Returns the matched key and
-// the pro patch whose notes cover it.
+// Look-up: a pro or Riot patch number, a client version, or a Riot patch-notes URL. Returns the pro patch
+// whose notes cover it and the original Riot patch matched.
 function resolve(q) {
   q = q.trim().toLowerCase();
   if (!q) return null;
+  const hit = (k) => { const v = DATA.lookup[k]; return v ? {patch: v[0], riot: v[1]} : null; };
   if (/^https?:\/\/|leagueoflegends\.com/.test(q)) {
     const slug = q.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
-    return DATA.lookup[slug] ? {key: null, patch: DATA.lookup[slug]} : null;
+    return hit(slug);
   }
   q = q.replace(/^(patch|v)\s*/, "");
   const m = q.match(/^(\d+)\.(\d+)$/);  // 26.1 -> 26.01, 14.02 -> 14.2
-  for (const k of [q, ...(m ? [`${m[1]}.${m[2].padStart(2, "0")}`, `${m[1]}.${+m[2]}`] : [])])
-    if (DATA.lookup[k]) return {key: k, patch: DATA.lookup[k]};
+  for (const k of [q, ...(m ? [`${m[1]}.${m[2].padStart(2, "0")}`, `${m[1]}.${+m[2]}`] : [])]) {
+    const res = hit(k);
+    if (res) return res;
+  }
   return null;
 }
 function go(patch) { if (patch in idxOf) { cur = idxOf[patch]; selChamp = null; render(); return true; } return false; }
@@ -326,9 +331,9 @@ $("lookup").onsubmit = (e) => {
   e.preventDefault();
   const q = $("lookupIn").value, hit = resolve(q);
   if (hit && go(hit.patch)) {
-    const P = DATA.patches[cur], riot = P.riot.find((r) => r.toLowerCase() === hit.key);
+    const P = DATA.patches[cur];
     $("msg").style.color = "var(--text-2)";
-    $("msg").textContent = riot && riot !== P.patch ? `Pro play skipped patch ${riot}; its notes are part of pro patch ${P.patch}.` : "";
+    $("msg").textContent = hit.riot && hit.riot !== P.patch ? `Pro play skipped patch ${hit.riot}; its notes are part of pro patch ${P.patch}.` : "";
   } else {
     $("msg").style.color = "var(--fall)";
     $("msg").textContent = q.trim() ? "No pro patch with predictions covers that. Try a number like 14.2 or a leagueoflegends.com patch-notes link." : "";

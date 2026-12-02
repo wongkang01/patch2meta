@@ -82,23 +82,48 @@ def url_key(url: str) -> str:
     return re.sub(r"[?#].*$", "", url.strip().lower()).rstrip("/").rsplit("/", 1)[-1]
 
 
-def lookup_table(pm_all: pd.DataFrame, pro: pd.DataFrame) -> dict[str, str]:
-    """Maps patch numbers, client versions and Riot URL slugs to the pro patch whose notes cover them."""
+def lookup_table(pm_all: pd.DataFrame, pro: pd.DataFrame) -> dict[str, list[str]]:
+    """Maps patch numbers, client versions and Riot URL slugs to [pro_patch, riot_patch]."""
     covers = {}
     for r in pro.itertuples():
         for rp in riot_patches(r):
             covers[rp] = r.patch
-    out = {}
+    out: dict[str, list[str]] = {}
     for r in pm_all.itertuples():
         target = covers.get(r.patch)
         if target is None:
             continue
-        out[r.patch.lower()] = target
+        pair = [target, r.patch]
+        out[r.patch.lower()] = pair
         if isinstance(r.client_version, str):
-            out.setdefault(r.client_version.lower(), target)
+            out.setdefault(r.client_version.lower(), pair)
         if isinstance(r.riot_url, str):
-            out[url_key(r.riot_url)] = target
+            out[url_key(r.riot_url)] = pair
     return out
+
+
+def candidate_patches(pm_all: pd.DataFrame, predicted: set[str]) -> pd.DataFrame:
+    """Kept pro patches with a previous patch, plus prospective unkept patches present in predictions."""
+    ordered = pm_all.sort_values("release_date").reset_index(drop=True)
+    rows = []
+    last_kept: str | None = None
+    since_kept: list[str] = []
+    for r in ordered.itertuples():
+        if r.kept:
+            if pd.notna(r.prev_patch):
+                rows.append(r._asdict())
+            last_kept = r.patch
+            since_kept = []
+        else:
+            since_kept.append(r.patch)
+            if last_kept is not None and r.patch in predicted:
+                d = r._asdict()
+                d["prev_patch"] = last_kept
+                d["riot_patches_since_prev"] = ";".join(since_kept)
+                rows.append(d)
+    if not rows:
+        return ordered.iloc[0:0].copy()
+    return pd.DataFrame(rows).drop(columns=["Index"], errors="ignore")
 
 
 def notes(blocks: list, weights: dict) -> list[dict]:
@@ -156,7 +181,7 @@ def main() -> None:
 
     read = {"dtype": {"patch": str, "prev_patch": str, "client_version": str}}
     pm_all = pd.read_csv(args.pro_dir / "patch_map.csv", **read)
-    pro = pm_all[pm_all.kept & pm_all.prev_patch.notna()]
+    kept_pro = pm_all[pm_all.kept & pm_all.prev_patch.notna()]
     stats = pd.read_parquet(args.pro_dir / "prepatch_stats.parquet")
     labels = pd.read_parquet(args.pro_dir / "labels.parquet")
     test_path = Path("data/private/labels_test.parquet")
@@ -171,7 +196,7 @@ def main() -> None:
 
     models = load_predictions(args.predictions)
     if args.fake:
-        fake = fake_predictions(stats, by_patch, pro)
+        fake = fake_predictions(stats, by_patch, kept_pro)
         models["FAKE"] = {
             (r.patch, r.champion): [r4(r.pred_delta_presence), r4(r.pred_lo), r4(r.pred_hi)]
             for r in fake.itertuples()
@@ -184,11 +209,13 @@ def main() -> None:
             attr.setdefault(key, {})[(row["block_id"], row["line"])] = row["weight"]
 
     covered = {name: {p for p, _ in preds} for name, preds in models.items()}
+    all_predicted = set().union(*covered.values()) if covered else set()
+    pro = candidate_patches(pm_all, all_predicted)
     stats_by_patch = dict(tuple(stats.groupby("patch")))
     patches = []
     for p in pro.sort_values("release_date").itertuples():
         have = [m for m in models if p.patch in covered[m]]
-        if not have or p.patch not in stats_by_patch:
+        if not have:
             continue
         riot = riot_patches(p)
         champ_blocks: dict[str, list] = {}
@@ -204,21 +231,29 @@ def main() -> None:
 
         has_actual = p.patch in actual_patches
         champs = []
-        for s in stats_by_patch[p.patch].itertuples():
-            key = (p.patch, s.champion)
+        if p.patch in stats_by_patch:
+            stat_rows = [
+                (s.champion, s.prev_main_role if isinstance(s.prev_main_role, str) else "", s.prev_presence)
+                for s in stats_by_patch[p.patch].itertuples()
+            ]
+        else:
+            pred_champs = sorted({c for m in have for pp, c in models[m] if pp == p.patch})
+            stat_rows = [(c, "", None) for c in pred_champs]
+        for champ, role, prev_pres in stat_rows:
+            key = (p.patch, champ)
             preds = {m: models[m][key] for m in have if key in models[m]}
             if not preds:
                 continue
-            a = actual.get((p.patch, s.champion)) if has_actual else None
-            weights = attr.get((p.patch, s.champion), {})
+            a = actual.get(key) if has_actual else None
+            weights = attr.get(key, {})
             champs.append(
                 {
-                    "c": s.champion,
-                    "role": s.prev_main_role if isinstance(s.prev_main_role, str) else "",
-                    "prev": r4(s.prev_presence),
+                    "c": champ,
+                    "role": role,
+                    "prev": r4(prev_pres),
                     "act": r4(a),
                     "p": preds,
-                    "notes": notes(champ_blocks.get(s.champion, []), weights),
+                    "notes": notes(champ_blocks.get(champ, []), weights),
                 }
             )
         status = "test" if p.split == "test" and not has_actual else "scored" if has_actual else "forecast"
@@ -244,7 +279,7 @@ def main() -> None:
         "attribution": attr_model if attr else None,
         "fake": args.fake,
         "patches": patches,
-        "lookup": {k: v for k, v in lookup_table(pm_all, pro).items() if v in shown},
+        "lookup": {k: v for k, v in lookup_table(pm_all, pro).items() if v[0] in shown},
     }
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     html = TEMPLATE.read_text().replace("/*DATA*/null", payload)
