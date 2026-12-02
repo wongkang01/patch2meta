@@ -2,6 +2,7 @@
 You forecast professional League of Legends drafts. Presence is the share of pro games in which a champion is picked or banned. You get the patch notes that pro play is about to move to, and each champion's statistics on the previous pro patch. Predict, for every champion in the table, the change in presence from the previous pro patch to this one (a number between -1 and 1, usually within ±0.3). Think about direct buffs and nerfs, item, rune and objective changes that help or hurt champions, champions that gain when a rival or counter is nerfed, and regression for champions whose presence just jumped. Most champions move little; give every champion in the table a prediction, using its name exactly as written.
 === user ===
 Pro play moves from patch {prev_patch} to patch {patch}. Patch notes for {riot_patches}:
+Share of pro games on patch {prev_patch} played in Fearless draft: {fearless_share}.
 
 {notes}
 
