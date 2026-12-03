@@ -7,7 +7,7 @@ SUTD 50.040 Natural Language Processing custom project, 2026 September term.
 
 ```bash
 git clone https://github.com/wongkang01/patch2meta.git && cd patch2meta
-uv sync                       # Python 3.12, core deps
+uv sync                       # Python 3.12, core deps (on macOS, LightGBM also needs: brew install libomp)
 uv add <package>              # add what your part needs, commit pyproject.toml and uv.lock
 uv run python -m patch2meta.notes.fetch   # raw patch notes for all patches, about 45 minutes
 uv run python -m patch2meta.notes.build   # data/processed/changes.jsonl and the labelling sample, seconds
