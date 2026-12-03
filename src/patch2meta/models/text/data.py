@@ -72,6 +72,12 @@ def load_frame() -> pd.DataFrame:
     base = pd.read_csv(BASE, dtype={"patch": str})
     df = df.merge(base[KEYS + ["base", "source"]], on=KEYS, how="left", validate="one_to_one")
     df = df.merge(aux_targets(df[KEYS]), on=KEYS, how="left")
+    # Patch-level system context: number of item/rune/system gameplay blocks in (P', P]. "Heavy" patches
+    # (top quartile over train/dev patches) are the large system-change stratum for the retrieval ablation.
+    n_sys = pd.read_parquet(SYSTEM_OUT, columns=["patch"]).groupby("patch").size()
+    df["n_sys_blocks"] = df["patch"].map(n_sys).fillna(0).astype(int)
+    per_patch = df[df["split"].isin(["train", "dev"])].groupby("patch")["n_sys_blocks"].first()
+    df["heavy_system"] = df["n_sys_blocks"] >= per_patch.quantile(0.75)
     assert df.loc[df["split"] == "test", "delta_presence"].isna().all(), "test labels must never be read"
     assert "fearless_share" not in df.columns, (
         "P's realised Fearless share is a leak and must not be an input"

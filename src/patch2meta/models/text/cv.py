@@ -144,9 +144,9 @@ def fit_predict(
 
 
 def fold_scores(df: pd.DataFrame, rows: np.ndarray, pred: np.ndarray) -> dict:
-    d = df.loc[rows, ["patch", "delta_presence", "changed", "new_champion", "has_rationale"]].assign(
-        pred_delta_presence=pred
-    )
+    d = df.loc[
+        rows, ["patch", "delta_presence", "changed", "new_champion", "has_rationale", "heavy_system"]
+    ].assign(pred_delta_presence=pred)
     d = d[~d["new_champion"]]
     ch = d[d["changed"].astype(bool)]
     return {
@@ -154,6 +154,11 @@ def fold_scores(df: pd.DataFrame, rows: np.ndarray, pred: np.ndarray) -> dict:
         "changed": float(patch_spearman(ch)[0].mean()),
         "unchanged": float(patch_spearman(d[~d["changed"].astype(bool)])[0].mean()),
         "changed_with_rationale": float(patch_spearman(ch[ch["has_rationale"]])[0].mean()),
+        # large system-change patches (top quartile of item/rune/system blocks): the retrieval stratum
+        "heavy_system_all": float(patch_spearman(d[d["heavy_system"]])[0].mean()),
+        "heavy_system_unchanged": float(
+            patch_spearman(d[d["heavy_system"] & ~d["changed"].astype(bool)])[0].mean()
+        ),
     }
 
 
@@ -198,7 +203,15 @@ def run_cv(
 
 def summarise(res: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     g = res.groupby(by)
-    out = g[["all", "changed", "unchanged", "changed_with_rationale"]].mean()
+    cols = [
+        "all",
+        "changed",
+        "unchanged",
+        "changed_with_rationale",
+        "heavy_system_all",
+        "heavy_system_unchanged",
+    ]
+    out = g[[c for c in cols if c in res.columns]].mean()
     out["score"] = (out["all"] + out["changed"]) / 2
     per_seed = res.groupby([*by, "seed"])[["all", "changed"]].mean()
     out["score_sd_over_seeds"] = ((per_seed["all"] + per_seed["changed"]) / 2).groupby(level=by).std()
