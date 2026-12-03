@@ -72,10 +72,10 @@ const FINDINGS: Finding[] = [
   {
     id: 'H4',
     claim: 'An LLM scores higher on patches before its training cutoff than after it.',
-    verdict: 'Not in this build',
-    tone: 'muted',
+    verdict: 'Not supported',
+    tone: 'error',
     pairs: [],
-    note: 'The contamination study’s results are not committed to the repository yet.',
+    note: 'Neither Qwen3-32B (cutoff 2025-04-29; notes gap −0.027 [−0.115, +0.071], anon drop +0.005 [−0.080, +0.099]) nor Qwen3-235B (cutoff 2025-07-22; notes gap −0.003 [−0.126, +0.123], anon drop +0.033 [−0.093, +0.140]) forecasts better before its cutoff on train + dev patches. Both show modest pre-cutoff closed-book recall (+0.051 and +0.095, still far below 0.89 previous-patch persistence), but that era knowledge does not carry into forecasting.',
   },
 ]
 
