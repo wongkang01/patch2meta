@@ -147,7 +147,7 @@ export function PatchPage() {
                 role="tab"
                 aria-selected={lens === id}
                 onClick={() => set({ lens: id === 'pool' ? 'pool' : undefined })}
-                className={`label border-0 border-b-2 bg-transparent px-0 pb-1 text-[13px] ${lens === id ? 'border-ink text-ink' : 'border-transparent'}`}
+                className={`label border-0 border-b-2 bg-transparent px-0 pb-1 text-[13px] ${lens === id ? 'border-accent text-ink' : 'border-transparent'}`}
               >
                 {label}
               </button>

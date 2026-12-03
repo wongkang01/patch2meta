@@ -42,7 +42,7 @@ export function TopBar() {
     setMessage(hit[0] === hit[1] ? '' : `Pro play skipped ${hit[1]}. Its notes are part of pro patch ${hit[0]}.`)
     void navigate({ to: '/patch/$patchId', params: { patchId: hit[0] } })
   }
-  const nav = 'label text-[13px] no-underline hover:text-ink [&.active]:text-ink'
+  const nav = 'label text-[13px] no-underline hover:text-ink data-[status=active]:text-accent'
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-bg">
       <div className="mx-auto flex h-12 max-w-[1280px] items-center gap-4 px-5 sm:gap-6">
@@ -69,15 +69,12 @@ export function TopBar() {
           <input
             name="q"
             aria-label="Look up a patch by number or Riot patch-notes URL"
-            placeholder="26.20 or a Riot notes URL"
-            className="w-52 border border-line bg-surface px-2 py-1 text-ink placeholder:text-muted"
+            placeholder="Patch or Riot URL"
+            className="w-40 border border-line bg-surface px-2 py-1 text-ink placeholder:text-muted"
           />
-          <button type="submit" className="border border-line bg-transparent px-2.5 py-1 text-ink-2 hover:text-ink">
-            Go
-          </button>
         </form>
         <button type="button" onClick={toggleTheme} aria-label="Switch between dark and light" className="ml-auto md:ml-0 border border-line bg-transparent px-2.5 py-1 text-ink-2 hover:text-ink">
-          Theme
+          <span aria-hidden>{'\u25D0'}</span>
         </button>
       </div>
     </header>

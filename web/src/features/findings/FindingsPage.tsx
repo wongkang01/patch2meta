@@ -131,7 +131,7 @@ export function FindingsPage() {
             to="/findings"
             search={{ split: s === 'dev' ? 'dev' : undefined }}
             replace
-            className={`label border-b-2 pb-0.5 no-underline ${split === s ? 'border-ink text-ink' : 'border-transparent'}`}
+            className={`label border-b-2 pb-0.5 no-underline ${split === s ? 'border-accent text-ink' : 'border-transparent'}`}
           >
             {s === 'test' ? '2026 test' : '2025 dev'}
           </Link>

@@ -132,7 +132,7 @@ export function Inspector({ patch, index, row, model, models, max, revealed, onC
             {b.lines.map((l, i) => {
               const [glyph, color, title] = DIRECTION[`${l.direction}`]
               return (
-                <li key={i} className="flex gap-2 py-0.5">
+                <li key={i} className="mb-1 flex gap-2 bg-mark px-2 py-1">
                   <span aria-label={title} title={title} className="w-3 shrink-0 text-center text-[10px] leading-5" style={{ color }}>
                     {glyph}
                   </span>

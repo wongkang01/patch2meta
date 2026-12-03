@@ -17,22 +17,23 @@ export function ProofStrip() {
   )
   const x = (v: number) => `${(Math.min(AXIS, Math.max(0, v)) / AXIS) * 100}%`
   return (
-    <section className="grid gap-x-10 gap-y-4 border-b border-line py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <section className="grid items-center gap-x-10 gap-y-4 border-b border-line py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div>
-        <h1 className="font-display text-[30px] leading-[1.1] font-bold tracking-tight">
-          Reads the patch notes. Ranks every champion by how pro draft presence will shift, before a pro game is played.
-        </h1>
+        <div className="label text-accent">Before a pro game is played</div>
+        <h1 className="mt-1.5 mb-0 font-display text-[34px] leading-none font-bold tracking-tight">Pro draft shifts, called from the patch notes</h1>
         {lead && (
-          <p className="mt-3 text-ink-2">
-            <span className="num text-lg text-ink">{rho(lead.meanDifference, true)}</span> Spearman over mean reversion [
-            {rho(lead.ci[0], true)}, {rho(lead.ci[1], true)}], ahead in {Math.round(lead.shareABetter * lead.nPatches)} of{' '}
-            {lead.nPatches} test patches.
+          <p className="mt-3 mb-0 text-ink-2">
+            <span className="num text-lg text-ink">{rho(lead.meanDifference, true)}</span> over mean reversion{' '}
+            <span className="text-muted">
+              [{rho(lead.ci[0], true)}, {rho(lead.ci[1], true)}]
+            </span>
+            , ahead in {Math.round(lead.shareABetter * lead.nPatches)} of {lead.nPatches} patches
           </p>
         )}
       </div>
       <div>
         <div className="mb-2 flex items-baseline justify-between gap-4">
-          <span className="label">Rank agreement with pro play, 2026 test</span>
+          <span className="label">Spearman, 2026 test</span>
           <span className="flex gap-3">
             {(['changed', 'all'] as const).map((s) => (
               <button
@@ -40,9 +41,9 @@ export function ProofStrip() {
                 type="button"
                 aria-pressed={subset === s}
                 onClick={() => setSubset(s)}
-                className={`label border-0 border-b-2 bg-transparent px-0 pb-0.5 ${subset === s ? 'border-ink text-ink' : 'border-transparent'}`}
+                className={`label border-0 border-b-2 bg-transparent px-0 pb-0.5 ${subset === s ? 'border-accent text-ink' : 'border-transparent'}`}
               >
-                {s === 'changed' ? 'Changed champions' : 'All champions'}
+                {s === 'changed' ? 'Changed' : 'All'}
               </button>
             ))}
           </span>
@@ -63,9 +64,7 @@ export function ProofStrip() {
             </div>
           )
         })}
-        <p className="mt-1.5 text-xs text-muted">
-          Mean within-patch Spearman over {score('lightgbm_oof')?.rhoAll.nPatches} patches, scored once. Line under each bar: 95% interval.
-        </p>
+        <p className="mt-1.5 mb-0 text-xs text-muted">{score('lightgbm_oof')?.rhoAll.nPatches} patches, scored once. Line: 95% interval.</p>
       </div>
     </section>
   )
