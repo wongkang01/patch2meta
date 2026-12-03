@@ -11,6 +11,7 @@ data/private/*
 # Every model's predictions and the scored results, including the single 2026 test run (data/results/test_runs.log)
 !data/predictions/
 !data/results/
+!data/attribution/
 .venv/
 __pycache__/
 *.egg-info/
