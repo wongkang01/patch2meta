@@ -8,22 +8,19 @@ import { day } from '../../lib/format'
 import { Flip, gsap, reducedMotion } from '../../lib/motion'
 import { ChampionTable } from './ChampionTable'
 import { Inspector } from './Inspector'
-import { ProofStrip } from './ProofStrip'
-import { Scorecard } from './Scorecard'
+import { Tally } from './Tally'
 import type { PatchSearch } from './search'
-import { SeasonStrip } from './SeasonStrip'
 import { Legend, Stage } from './Stage'
 import { useReveal } from './useReveal'
 
 const ROUTE = '/patch/$patchId'
 const DEFAULT_MODEL = 'lightgbm_oof'
 const SPLIT: Record<PatchIndex['split'], string> = {
-  test: '2026 test, held out, scored once',
+  test: 'held-out 2026 test',
   dev: '2025 dev',
   train: 'train',
   none: 'after the study',
 }
-const KINDS = { item: 'Items', rune: 'Runes', system: 'Systems' } as const
 
 const typing = (e: KeyboardEvent) => e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]') !== null
 
@@ -101,39 +98,48 @@ export function PatchPage() {
       <span className="border border-line px-2.5 py-1 text-line">{glyph}</span>
     )
 
+  const select = 'border border-line bg-surface px-2 py-1 text-ink'
   return (
     <div ref={root}>
-      <ProofStrip />
-
-      <section className="grid items-end gap-x-10 gap-y-4 border-b border-line py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-b border-line py-6">
         <div>
-          <div className="flex items-center gap-3">
-            {step(neighbour(-1), 'Previous', '‹')}
-            <span className="num text-[44px] leading-none" data-testid="patch-id">
-              {index.id}
-            </span>
-            {step(neighbour(1), 'Next', '›')}
-            <span className="label ml-2 text-ink">{SPLIT[index.split]}</span>
+          <div className="label text-accent">Before a pro game is played</div>
+          <h1 className="mt-1.5 mb-0 font-display text-[34px] leading-none font-bold tracking-tight">Pro draft shifts, called from the patch notes</h1>
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            {step(neighbour(-1), 'Previous', '\u2039')}
+            <select
+              aria-label="Patch"
+              data-testid="patch-id"
+              value={index.id}
+              onChange={(e) => navigate({ to: ROUTE, params: { patchId: e.currentTarget.value }, search: (prev) => ({ ...prev, champ: undefined }) })}
+              className="num cursor-pointer appearance-none border-0 bg-transparent px-1 text-center text-[40px] leading-none text-ink"
+            >
+              {[...manifest.patches].reverse().map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id}
+                </option>
+              ))}
+            </select>
+            {step(neighbour(1), 'Next', '\u203A')}
           </div>
-          <p className="mt-2 mb-0 text-ink-2">
-            Released {day(index.date)}, compared with {index.prev}. {index.games.toLocaleString()} pro games, {index.nChanged} of {index.nChampions} champions changed
-            {index.riot.length > 1 ? `, notes of ${index.riot.join(' and ')}` : ''}.{' '}
+          <p className="mt-2 mb-0 text-xs text-muted">
+            {day(index.date)} {'\u00B7'} {index.games.toLocaleString()} pro games {'\u00B7'} {SPLIT[index.split]}
             {index.url && (
-              <a href={index.url} target="_blank" rel="noreferrer">
-                Notes
-              </a>
+              <>
+                {' \u00B7 '}
+                <a href={index.url} target="_blank" rel="noreferrer">
+                  Notes
+                </a>
+              </>
             )}
           </p>
         </div>
-        <Scorecard index={index} model={model} derived={derived} />
-      </section>
-
-      <section className="border-b border-line py-3">
-        <SeasonStrip patches={manifest.patches} current={index.id} model={model} search={search} />
       </section>
 
       <section className="py-5">
-        <div className="mb-3 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div className="mb-4 flex flex-wrap items-center gap-x-8 gap-y-3">
           <div className="flex gap-4" role="tablist" aria-label="Lens">
             {(
               [
@@ -154,7 +160,7 @@ export function PatchPage() {
             ))}
           </div>
 
-          {scored ? (
+          {scored && (
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -162,7 +168,7 @@ export function PatchPage() {
                 onClick={() => set({ state: 'forecast' })}
                 className={`label border-0 bg-transparent p-0 text-[13px] ${revealed ? '' : 'text-ink'}`}
               >
-                Patch day forecast
+                Forecast
               </button>
               <input
                 ref={reveal.slider}
@@ -191,47 +197,34 @@ export function PatchPage() {
                 Pro reality
               </button>
             </div>
-          ) : (
-            <span className="label text-[13px] text-ink">Patch day forecast, no actuals yet</span>
           )}
+
+          <label className="ml-auto flex items-center gap-2">
+            <span className="label">Forecast by</span>
+            <select data-testid="model-select" value={model.id} onChange={(e) => selectModel(e.currentTarget.value)} className={select}>
+              {stageModels.map((m) => (
+                <option key={m.id} value={m.id} disabled={!index.models.includes(m.id)}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-x-1 gap-y-1" role="group" aria-label="Model">
-          {stageModels.map((m) => {
-            const covered = index.models.includes(m.id)
-            return (
-              <button
-                key={m.id}
-                type="button"
-                disabled={!covered}
-                aria-pressed={m.id === model.id}
-                data-testid={`model-${m.id}`}
-                title={covered ? m.inputs : `No forecast for ${index.id}`}
-                onClick={() => selectModel(m.id)}
-                className={`border px-2.5 py-1 ${m.id === model.id ? 'border-ink bg-ink text-bg' : covered ? 'border-line bg-transparent text-ink-2 hover:text-ink' : 'border-line bg-transparent text-muted line-through opacity-60'}`}
-              >
-                {m.label}
-              </button>
-            )
-          })}
-        </div>
-
-        <p className="mt-0 mb-4 min-h-5 text-ink-2">
-          <span className="text-ink">{model.label}:</span> {model.inputs}.{model.scale === 'rank' ? ' Order only, its numbers are not presence.' : ''}
-          {wanted !== model.id && ` ${stageModels.find((m) => m.id === wanted)?.label ?? wanted} has no forecast for ${index.id}.`}
-          {switched && (
-            <span className="ml-3 text-ink" data-testid="switch-note">
-              {switched.from} to {switched.to}:{' '}
-              <span className="num text-base">
-                {switched.changed} of {switched.total}
-              </span>{' '}
-              top-10 calls changed.
-            </span>
-          )}
-        </p>
-
-        <div className="mb-4">
-          <Legend />
+        <div className="mb-4 flex min-h-7 flex-wrap items-center justify-between gap-x-8 gap-y-2">
+          <Tally index={index} derived={derived} />
+          <p className="m-0 text-ink-2">
+            {wanted !== model.id && `${stageModels.find((m) => m.id === wanted)?.label ?? wanted} has no forecast for ${index.id}. `}
+            {switched && (
+              <span data-testid="switch-note">
+                {switched.from} to {switched.to}:{' '}
+                <span className="num text-base text-ink">
+                  {switched.changed} of {switched.total}
+                </span>{' '}
+                top-10 calls changed
+              </span>
+            )}
+          </p>
         </div>
 
         <Stage
@@ -244,22 +237,15 @@ export function PatchPage() {
           onSelect={(name) => set({ champ: name === search.champ ? undefined : name })}
           season={{ fall: test(model.id)?.top10Fall.mean ?? null, rise: test(model.id)?.top10Rise.mean ?? null }}
         />
+
+        {scored && (
+          <div className="mt-5">
+            <Legend />
+          </div>
+        )}
       </section>
 
       <ChampionTable patch={patch} derived={derived} model={model} revealed={revealed || !scored} onSelect={(name) => set({ champ: name })} />
-
-      <details className="border-t border-line py-3">
-        <summary className="label cursor-pointer text-ink">Item, rune and system changes ({patch.system.length})</summary>
-        {(['item', 'rune', 'system'] as const).map((kind) => {
-          const names = patch.system.filter((s) => s.kind === kind).map((s) => s.name)
-          return names.length ? (
-            <p key={kind} className="mt-2 mb-0 text-ink-2">
-              <span className="label mr-2">{KINDS[kind]}</span>
-              {names.join(', ')}
-            </p>
-          ) : null
-        })}
-      </details>
 
       {selected && (
         <Inspector

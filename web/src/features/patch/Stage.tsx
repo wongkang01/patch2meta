@@ -45,22 +45,10 @@ function List({ title, note, calls, lane, ...row }: { title: string; note?: Reac
 
 const LEGEND: Verdict[] = ['top10', 'direction', 'noise', 'wrong']
 
+/** What the four marks at the end of a row mean. */
 export function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-2">
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block h-3 w-0.5 bg-ink" /> before
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block h-2 w-5 border-[1.5px] border-ink-2" /> forecast
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block h-2 w-5 bg-ink-2" /> actual
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block size-2" style={{ background: 'var(--fall)' }} /> fell
-        <span className="ml-1 inline-block size-2" style={{ background: 'var(--rise)' }} /> rose
-      </span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
       {LEGEND.map((v) => (
         <span key={v} className="flex items-center gap-1.5">
           <VerdictMark verdict={v} size={14} /> {VERDICTS[v].label}

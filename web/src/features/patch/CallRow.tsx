@@ -27,7 +27,12 @@ export function CallHead() {
       <span>#</span>
       <span />
       <span>Champion</span>
-      <span>Presence</span>
+      <span className="flex items-center gap-1.5 whitespace-nowrap">
+        <span className="inline-block h-1.5 w-3 border border-ink-2" />
+        Forecast
+        <span className="ml-1 inline-block h-1.5 w-3 bg-ink-2" />
+        Actual
+      </span>
       <span className="text-right">Fcst</span>
       <span className="text-right">Actual</span>
       <span />

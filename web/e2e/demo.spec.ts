@@ -22,9 +22,9 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
   // The site opens on the latest scored patch and plays the reveal once.
   await page.goto('/')
   await expect(page).toHaveURL(new RegExp(`/patch/${latest.id}$`))
-  const scorecard = page.getByTestId('scorecard')
+  const scorecard = page.getByTestId('tally')
   await expect(scorecard).toBeVisible()
-  await expect(page.getByTestId('rho-all')).toHaveText(latest.metrics.lightgbm_oof!.rhoAll!.toFixed(3))
+  await expect(scorecard).toContainText('changed champions moved as called')
 
   // Portraits in view have loaded.
   const portraits = await page.locator('img[src*="/champions/"]').evaluateAll((imgs) =>
@@ -35,7 +35,7 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
   await shot('1-reality')
 
   // Back to patch day: actuals, verdicts and scores are hidden; then reveal them again.
-  await page.getByRole('button', { name: 'Patch day forecast' }).click()
+  await page.getByRole('button', { name: 'Forecast', exact: true }).click()
   await expect(page).toHaveURL(/state=forecast/)
   await expect(scorecard).toBeHidden()
   await shot('2-forecast')
@@ -43,16 +43,16 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
   await expect(scorecard).toBeVisible()
 
   // The prose model makes LightGBM's calls; the Reddit crowd does not.
-  await page.getByTestId('model-text_B_modernbert_ft').click()
+  await page.getByTestId('model-select').selectOption('text_B_modernbert_ft')
   const changed = async () => Number((await page.getByTestId('switch-note').innerText()).match(/(\d+) of \d+/)?.[1])
   await expect(page.getByTestId('switch-note')).toContainText('ModernBERT')
   expect(await changed()).toBeLessThanOrEqual(1)
-  await page.getByTestId('model-crowd').click()
+  await page.getByTestId('model-select').selectOption('crowd')
   await expect(page.getByTestId('switch-note')).toContainText('Reddit crowd')
   expect(await changed()).toBeGreaterThan(5)
   await page.waitForTimeout(800) // let the rows finish moving before the picture
   await shot('3-crowd')
-  await page.getByTestId('model-lightgbm_oof').click()
+  await page.getByTestId('model-select').selectOption('lightgbm_oof')
 
   // Whole pool: the misses are listed, and a row opens the inspector with its note lines.
   await page.getByRole('tab', { name: /Whole pool/ }).click()
@@ -69,7 +69,7 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
   await page.getByRole('searchbox').or(page.getByLabel(/Look up a patch/)).fill('26.19')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status')).toContainText('26.19')
-  await expect(page.getByTestId('patch-id')).toHaveText('26.20')
+  await expect(page.getByTestId('patch-id')).toHaveValue('26.20')
 
   // A patch without actuals is a forecast, and says so.
   await page.goto('/patch/26.22')
@@ -91,6 +91,6 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
 test('reduced motion lands on the scored state at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/patch/${latest.id}`)
-  await expect(page.getByTestId('scorecard')).toBeVisible({ timeout: 1500 })
+  await expect(page.getByTestId('tally')).toBeVisible({ timeout: 1500 })
   await expect(page.getByTestId(`call-${'Cassiopeia'}`).locator('[data-rv="verdict"]')).toBeVisible()
 })
