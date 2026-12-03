@@ -31,7 +31,6 @@ from patch2meta.models.text.cv import (
     SELECTION,
     Inputs,
     fold_scores,
-    patch_order,
     train_mask,
 )
 from patch2meta.models.text.heads import Fitted, HeadConfig, _train
@@ -59,7 +58,7 @@ def main() -> None:
     sel = json.loads(SELECTION.read_text())
     enc = sel["encoder"]
     df = D.load_frame()
-    inp, order = Inputs(df), patch_order()
+    inp = Inputs(df)
     y_all = df["delta_presence"].to_numpy(dtype=float)
     base_all = df["base"].to_numpy(dtype=float)
     changed_all = df["changed"].fillna(False).to_numpy(bool)
@@ -115,9 +114,9 @@ def main() -> None:
     res.to_csv(RESULTS / "text_diagnostic.csv", index=False)
     cols = ["all", "changed", "unchanged", "corr_rel"]
     summ = res.groupby(["arm", "epochs"])[cols].mean()
-    summ["sd_all_over_seeds"] = res.groupby(["arm", "epochs", "seed"])["all"].mean().groupby(
-        level=["arm", "epochs"]
-    ).std()
+    summ["sd_all_over_seeds"] = (
+        res.groupby(["arm", "epochs", "seed"])["all"].mean().groupby(level=["arm", "epochs"]).std()
+    )
     # paired real - shuffled, per fold and seed
     key = ["epochs", "seed", "year"]
     r = res[res["arm"] == "real"].set_index(key)
@@ -127,8 +126,10 @@ def main() -> None:
         print(f"\nreal - {other} (mean, sd over 5 folds x seeds):\n{d.round(4)}")
     summ.to_csv(RESULTS / "text_diagnostic_summary.csv")
     print(f"\n{summ.round(4)}")
-    print("\nreference (same folds): LightGBM OOF all 0.261 changed 0.508; selected B (early-stopped)",
-          f"all {sel['cv']['all']:.3f} changed {sel['cv']['changed']:.3f}")
+    print(
+        "\nreference (same folds): LightGBM OOF all 0.261 changed 0.508; selected B (early-stopped)",
+        f"all {sel['cv']['all']:.3f} changed {sel['cv']['changed']:.3f}",
+    )
 
 
 if __name__ == "__main__":
