@@ -1,0 +1,698 @@
+{
+  "$defs": {
+    "Actual": {
+      "additionalProperties": false,
+      "properties": {
+        "presence": {
+          "type": "number"
+        },
+        "delta": {
+          "type": "number"
+        },
+        "se": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "presence",
+        "delta",
+        "se"
+      ],
+      "title": "Actual",
+      "type": "object"
+    },
+    "ChampionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "cdragonId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "cdragonId"
+      ],
+      "title": "ChampionInfo",
+      "type": "object"
+    },
+    "ChampionRow": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changed": {
+          "type": "boolean"
+        },
+        "isNew": {
+          "type": "boolean"
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before": {
+          "type": "number"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Actual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pred": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/NoteBlock"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "changed",
+        "isNew",
+        "intent",
+        "before",
+        "actual",
+        "pred",
+        "notes"
+      ],
+      "title": "ChampionRow",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "description": "Paired difference a - b in mean within-patch Spearman, resampling patches.",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "subset": {
+          "enum": [
+            "all",
+            "changed",
+            "unchanged"
+          ],
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "dev",
+            "test"
+          ],
+          "type": "string"
+        },
+        "meanDifference": {
+          "type": "number"
+        },
+        "ci": {
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "items": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "nPatches": {
+          "type": "integer"
+        },
+        "shareABetter": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "subset",
+        "split",
+        "meanDifference",
+        "ci",
+        "nPatches",
+        "shareABetter"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "Manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "defaultPatch": {
+          "type": "string"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/ModelInfo"
+          },
+          "type": "array"
+        },
+        "champions": {
+          "items": {
+            "$ref": "#/$defs/ChampionInfo"
+          },
+          "type": "array"
+        },
+        "patches": {
+          "items": {
+            "$ref": "#/$defs/PatchIndex"
+          },
+          "type": "array"
+        },
+        "lookup": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "items": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "defaultPatch",
+        "models",
+        "champions",
+        "patches",
+        "lookup"
+      ],
+      "title": "Manifest",
+      "type": "object"
+    },
+    "ModelInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "delta",
+            "rank"
+          ],
+          "type": "string"
+        },
+        "sparse": {
+          "type": "boolean"
+        },
+        "stage": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "inputs",
+        "scale",
+        "sparse",
+        "stage"
+      ],
+      "title": "ModelInfo",
+      "type": "object"
+    },
+    "ModelScore": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "dev",
+            "test"
+          ],
+          "type": "string"
+        },
+        "rhoAll": {
+          "$ref": "#/$defs/Stat"
+        },
+        "rhoChanged": {
+          "$ref": "#/$defs/Stat"
+        },
+        "rhoUnchanged": {
+          "$ref": "#/$defs/Stat"
+        },
+        "top10Rise": {
+          "$ref": "#/$defs/Stat"
+        },
+        "top10Fall": {
+          "$ref": "#/$defs/Stat"
+        },
+        "mae": {
+          "$ref": "#/$defs/Stat"
+        },
+        "missingRows": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model",
+        "split",
+        "rhoAll",
+        "rhoChanged",
+        "rhoUnchanged",
+        "top10Rise",
+        "top10Fall",
+        "mae",
+        "missingRows"
+      ],
+      "title": "ModelScore",
+      "type": "object"
+    },
+    "NoteBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "riot": {
+          "type": "string"
+        },
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/NoteLine"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "riot",
+        "rationale",
+        "intent",
+        "lines"
+      ],
+      "title": "NoteBlock",
+      "type": "object"
+    },
+    "NoteLine": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            -1,
+            0,
+            1
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "direction"
+      ],
+      "title": "NoteLine",
+      "type": "object"
+    },
+    "PatchFile": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "forecast"
+          ],
+          "type": "string"
+        },
+        "champions": {
+          "items": {
+            "$ref": "#/$defs/ChampionRow"
+          },
+          "type": "array"
+        },
+        "system": {
+          "items": {
+            "$ref": "#/$defs/SystemChange"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "champions",
+        "system"
+      ],
+      "title": "PatchFile",
+      "type": "object"
+    },
+    "PatchIndex": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "prev": {
+          "type": "string"
+        },
+        "riot": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "test",
+            "none"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "forecast"
+          ],
+          "type": "string"
+        },
+        "games": {
+          "type": "integer"
+        },
+        "nChampions": {
+          "type": "integer"
+        },
+        "nChanged": {
+          "type": "integer"
+        },
+        "models": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PatchMetrics"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "prev",
+        "riot",
+        "url",
+        "date",
+        "split",
+        "status",
+        "games",
+        "nChampions",
+        "nChanged",
+        "models",
+        "metrics"
+      ],
+      "title": "PatchIndex",
+      "type": "object"
+    },
+    "PatchMetrics": {
+      "additionalProperties": false,
+      "description": "Within-patch scores from patch2meta.eval.metrics; None when a subset is too small to score.",
+      "properties": {
+        "rhoAll": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rhoChanged": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rhoUnchanged": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top10Rise": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top10Fall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rhoAll",
+        "rhoChanged",
+        "rhoUnchanged",
+        "top10Rise",
+        "top10Fall"
+      ],
+      "title": "PatchMetrics",
+      "type": "object"
+    },
+    "Stat": {
+      "additionalProperties": false,
+      "properties": {
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ci": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nPatches": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mean",
+        "ci",
+        "nPatches"
+      ],
+      "title": "Stat",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/ModelScore"
+          },
+          "type": "array"
+        },
+        "comparisons": {
+          "items": {
+            "$ref": "#/$defs/Comparison"
+          },
+          "type": "array"
+        },
+        "noiseCeilingDev": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "all",
+              "changed",
+              "unchanged"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "scores",
+        "comparisons",
+        "noiseCeilingDev"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "SystemChange": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "item",
+            "rune",
+            "system"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "riot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "riot"
+      ],
+      "title": "SystemChange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root of web/schema.json: one property per file shape.",
+  "properties": {
+    "manifest": {
+      "$ref": "#/$defs/Manifest"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "patch": {
+      "$ref": "#/$defs/PatchFile"
+    }
+  },
+  "required": [
+    "manifest",
+    "summary",
+    "patch"
+  ],
+  "title": "Files",
+  "type": "object"
+}
