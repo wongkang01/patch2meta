@@ -14,6 +14,7 @@ for OpenRouter. A local vLLM server needs none.
 
 import json
 import os
+import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -209,6 +210,10 @@ def list_models(base_url: str, contains: str = "") -> list[dict]:
     return [m for m in r.json()["data"] if contains.lower() in m["id"].lower()]
 
 
+# Qwen3 models with a thinking switch, e.g. qwen/qwen3-32b, qwen/qwen3-235b-a22b (not ...-2507)
+HYBRID_QWEN3 = re.compile(r"^qwen/qwen3-\d+b(-a\d+b)?$")
+
+
 def run_openai(
     jobs: list[Job],
     schema: Schema,
@@ -225,7 +230,8 @@ def run_openai(
 
     The answer must match the JSON schema (`response_format`). On OpenRouter the request also asks only for
     providers that support every parameter sent (so the schema is enforced, not ignored), and turns Qwen3's
-    thinking on or off with `reasoning.enabled`; on vLLM, thinking is switched with `chat_template_kwargs`.
+    thinking on or off with `reasoning.enabled` (hybrid Qwen3 models only: the 2507 instruct models have no
+    switch, and their providers reject the parameter); on vLLM, thinking is switched with `chat_template_kwargs`.
     OpenRouter's free models allow 20 requests a minute and 50 a day (1,000 once US$10 of credit was bought);
     a 429 is retried after a minute, twice.
     """
@@ -258,7 +264,8 @@ def run_openai(
         }
         if openrouter:
             body["provider"] = {"require_parameters": True}
-            body["reasoning"] = {"enabled": think}
+            if HYBRID_QWEN3.match(model):
+                body["reasoning"] = {"enabled": think}
         else:
             body["chat_template_kwargs"] = {"enable_thinking": think}
         try:

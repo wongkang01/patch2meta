@@ -8,6 +8,9 @@ data/processed/variants/*
 !data/private/
 data/private/*
 !data/private/labels_test.parquet
+# Every model's predictions and the scored results, including the single 2026 test run (data/results/test_runs.log)
+!data/predictions/
+!data/results/
 .venv/
 __pycache__/
 *.egg-info/
