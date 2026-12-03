@@ -1,0 +1,27 @@
+{
+  "config": {
+    "objective": "huber",
+    "alpha": 0.1,
+    "learning_rate": 0.02,
+    "num_leaves": 63,
+    "min_data_in_leaf": 100,
+    "feature_fraction": 0.5,
+    "bagging_fraction": 0.8,
+    "lambda_l2": 10.0,
+    "neighbours": false
+  },
+  "trees": 200,
+  "cv": {
+    "all": 0.2605,
+    "changed": 0.5067,
+    "score": 0.3836
+  },
+  "folds": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "n_configs": 40
+}

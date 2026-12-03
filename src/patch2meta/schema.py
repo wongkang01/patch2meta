@@ -174,6 +174,23 @@ class RelationEdge(BaseModel):
     n_games_window: int
 
 
+class AbilityText(BaseModel):
+    """data/processed/ability_text.parquet, written by person 3 from CommunityDragon.
+
+    One ability of one champion on one kept pro patch from 10.1 on. Champion names are CommunityDragon
+    display names, which match the canonical names in labels.parquet.
+    """
+
+    patch: str
+    champion: str
+    slot: Literal["P", "Q", "W", "E", "R"]
+    name: str  # "Orb of Deception"
+    text: str  # the client's plain description, without numbers
+    # The tooltip with numbers per rank, e.g. "dealing 40/65/90/115/140 (+35% AP) magic damage";
+    # "?" marks a value that could not be resolved. None for passives and spells without a tooltip.
+    detail: str | None
+
+
 class Prediction(BaseModel):
     """data/predictions/<model>.csv, written by every model. Scored by the shared eval code."""
 
