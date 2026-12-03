@@ -1,0 +1,126 @@
+{
+  "graph_only": {
+    "dev": {
+      "beta": {
+        "partner": 0.064116,
+        "counter": -0.019044,
+        "substitute": -0.015128
+      },
+      "intercept": 0.0010643,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": 0.055685,
+        "counter": -0.013828,
+        "substitute": -0.013947
+      },
+      "intercept": 0.00061297,
+      "n_fit_rows": 18851
+    }
+  },
+  "graph": {
+    "dev": {
+      "beta": {
+        "partner": -0.054715,
+        "counter": -0.155835,
+        "substitute": -0.007668
+      },
+      "intercept": 5.454e-05,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": -0.065746,
+        "counter": -0.153107,
+        "substitute": -0.006648
+      },
+      "intercept": -0.00038935,
+      "n_fit_rows": 18851
+    }
+  },
+  "graph_text": {
+    "dev": {
+      "beta": {
+        "partner": -0.054708,
+        "counter": -0.155887,
+        "substitute": -0.007648,
+        "text": -0.006362
+      },
+      "intercept": -3.77e-05,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": -0.065732,
+        "counter": -0.153204,
+        "substitute": -0.006614,
+        "text": -0.017035
+      },
+      "intercept": -0.00062931,
+      "n_fit_rows": 18851
+    }
+  },
+  "graph_mean_only": {
+    "dev": {
+      "beta": {
+        "partner": 0.018015,
+        "counter": -0.012134,
+        "substitute": -0.558726
+      },
+      "intercept": -0.00371671,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": 0.016138,
+        "counter": -0.006834,
+        "substitute": -0.51087
+      },
+      "intercept": -0.00330658,
+      "n_fit_rows": 18851
+    }
+  },
+  "graph_mean": {
+    "dev": {
+      "beta": {
+        "partner": -0.056734,
+        "counter": -0.113743,
+        "substitute": -0.350787
+      },
+      "intercept": 0.00042183,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": -0.069496,
+        "counter": -0.110279,
+        "substitute": -0.295587
+      },
+      "intercept": 0.00052569,
+      "n_fit_rows": 18851
+    }
+  },
+  "graph_mean_text": {
+    "dev": {
+      "beta": {
+        "partner": -0.056757,
+        "counter": -0.113752,
+        "substitute": -0.350911,
+        "text": 0.021108
+      },
+      "intercept": 0.00060409,
+      "n_fit_rows": 15212
+    },
+    "test": {
+      "beta": {
+        "partner": -0.069514,
+        "counter": -0.110265,
+        "substitute": -0.295523,
+        "text": -0.010432
+      },
+      "intercept": 0.00043921,
+      "n_fit_rows": 18851
+    }
+  }
+}

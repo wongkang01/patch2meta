@@ -104,6 +104,13 @@ uv run python -m patch2meta.eval score --split dev
 uv run python -m patch2meta.pro share        # optional: data/share/, a bundle with train and dev rows only
 ```
 
+The Stage 2 graph for unchanged champions (RQ2, H2) is in `src/patch2meta/graphstage/`; its method, checks and dev results are in `docs/graph-stage.md`.
+
+```bash
+uv run python -m patch2meta.graphstage build      # data/predictions/graph*.csv: main (sum) and secondary (mean) models
+uv run python -m patch2meta.graphstage diagnose   # train and dev checks into data/results/graph_stage_diagnostics.json
+```
+
 ## Conventions
 
 - Branch per task, PR into `main`, one reviewer.
