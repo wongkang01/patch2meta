@@ -50,7 +50,9 @@ def test_names_and_abilities_are_scrubbed():
 def test_items_keep_their_names():
     a = Anonymizer(CHAMPS, BLOCKS)
     assert "Eclipse" not in a.slots
-    assert a.text("Eclipse now grants 10 AD", a.mapping("14.1"), abilities=False) == "Eclipse now grants 10 AD"
+    assert (
+        a.text("Eclipse now grants 10 AD", a.mapping("14.1"), abilities=False) == "Eclipse now grants 10 AD"
+    )
 
 
 def test_mapping_is_per_patch_and_stable():
