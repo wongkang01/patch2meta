@@ -111,6 +111,24 @@ uv run python -m patch2meta.graphstage build      # data/predictions/graph*.csv:
 uv run python -m patch2meta.graphstage diagnose   # train and dev checks into data/results/graph_stage_diagnostics.json
 ```
 
+## Demo site
+
+`web/` is the patch-day demo: a static React site (Vite, TanStack Router and Query, Tailwind, GSAP) that replays every 2025 dev and 2026 test patch as forecast against pro reality, with the model arena and the findings.
+It reads only committed files, so a host needs Node alone (Vercel: Root Directory `web`).
+
+```bash
+uv run python -m patch2meta.demo.export           # web/public/data/ from predictions, results and labels
+uv run python -m patch2meta.demo.export --check   # fails when the committed data is stale
+uv run python -m patch2meta.demo.contract         # web/schema.json, then: pnpm --dir web gen:types
+uv run --with pillow python -m patch2meta.demo.icons   # web/public/champions/, once per new champion
+pnpm --dir web install && pnpm --dir web build    # type-check and build web/dist
+pnpm --dir web e2e                                # Playwright walk-through of the built site, screenshots in web/test-results/
+```
+
+The JSON contract is `src/patch2meta/demo/contract.py`; the site's types are generated from it.
+Per-patch scores come from `patch2meta.eval.metrics`, and the export stops unless their means equal `data/results/`.
+The older single-file page (`demo/build.py`, `template.html`) and its Pages workflow are still in place.
+
 ## Conventions
 
 - Branch per task, PR into `main`, one reviewer.
