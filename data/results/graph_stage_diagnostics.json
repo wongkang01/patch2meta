@@ -1,0 +1,199 @@
+{
+  "graph_window_before_patch": true,
+  "n_text_edges": 250290,
+  "changed_matches_labels": {
+    "rows": 24349,
+    "mismatches": 0
+  },
+  "coverage": {
+    "dev": {
+      "rows": 4092,
+      "base_missing": 0,
+      "rows_with_no_neighbour": 73
+    },
+    "test": {
+      "rows": 3275,
+      "base_missing": 0,
+      "rows_with_no_neighbour": 66
+    }
+  },
+  "dev_unchanged_spearman": {
+    "lightgbm_oof": 0.1901,
+    "graph_only": 0.0498,
+    "graph": 0.1734,
+    "graph_text": 0.1734,
+    "graph_mean_only": 0.0178,
+    "graph_mean": 0.1658,
+    "graph_mean_text": 0.1656
+  },
+  "beta_ci_train_fit": {
+    "graph_only": {
+      "beta": {
+        "partner": 0.064116,
+        "counter": -0.019044,
+        "substitute": -0.015128
+      },
+      "ci": {
+        "partner": [
+          0.024316,
+          0.104185
+        ],
+        "counter": [
+          -0.154505,
+          0.123869
+        ],
+        "substitute": [
+          -0.025189,
+          -0.003095
+        ]
+      }
+    },
+    "graph": {
+      "beta": {
+        "partner": -0.054715,
+        "counter": -0.155835,
+        "substitute": -0.007668
+      },
+      "ci": {
+        "partner": [
+          -0.094288,
+          -0.013204
+        ],
+        "counter": [
+          -0.284138,
+          -0.023525
+        ],
+        "substitute": [
+          -0.017257,
+          0.0053
+        ]
+      }
+    },
+    "graph_text": {
+      "beta": {
+        "partner": -0.054708,
+        "counter": -0.155887,
+        "substitute": -0.007648,
+        "text": -0.006362
+      },
+      "ci": {
+        "partner": [
+          -0.094913,
+          -0.01271
+        ],
+        "counter": [
+          -0.284204,
+          -0.023519
+        ],
+        "substitute": [
+          -0.017336,
+          0.005317
+        ],
+        "text": [
+          -0.104265,
+          0.099183
+        ]
+      }
+    },
+    "graph_mean_only": {
+      "beta": {
+        "partner": 0.018015,
+        "counter": -0.012134,
+        "substitute": -0.558726
+      },
+      "ci": {
+        "partner": [
+          -0.021478,
+          0.064179
+        ],
+        "counter": [
+          -0.068495,
+          0.04564
+        ],
+        "substitute": [
+          -0.794423,
+          -0.314379
+        ]
+      }
+    },
+    "graph_mean": {
+      "beta": {
+        "partner": -0.056734,
+        "counter": -0.113743,
+        "substitute": -0.350787
+      },
+      "ci": {
+        "partner": [
+          -0.103372,
+          -0.012112
+        ],
+        "counter": [
+          -0.165579,
+          -0.05863
+        ],
+        "substitute": [
+          -0.580074,
+          -0.076071
+        ]
+      }
+    },
+    "graph_mean_text": {
+      "beta": {
+        "partner": -0.056757,
+        "counter": -0.113752,
+        "substitute": -0.350911,
+        "text": 0.021108
+      },
+      "ci": {
+        "partner": [
+          -0.103431,
+          -0.012368
+        ],
+        "counter": [
+          -0.165517,
+          -0.05875
+        ],
+        "substitute": [
+          -0.578513,
+          -0.075682
+        ],
+        "text": [
+          -0.15219,
+          0.220161
+        ]
+      }
+    }
+  },
+  "dev_unchanged_spearman_fit_12_to_14": {
+    "graph_only": 0.0488,
+    "graph": 0.1717,
+    "graph_text": 0.1718,
+    "graph_mean_only": 0.018,
+    "graph_mean": 0.162,
+    "graph_mean_text": 0.1626
+  },
+  "dev_unchanged_spearman_shuffled_neighbours": {
+    "graph_only": 0.0299,
+    "graph": 0.1777,
+    "graph_mean_only": 0.0112,
+    "graph_mean": 0.1794
+  },
+  "beta_zero_reproduces_base_max_abs_diff": 0.0,
+  "hand_check_partner_signal": {
+    "patch": "25.S1.1",
+    "champion": "Aatrox",
+    "sum_by_hand": -0.13109908031826084,
+    "sum_by_code": -0.13109908031826084,
+    "mean_by_hand": -0.04444797586132816,
+    "mean_by_code": -0.04444797586132816
+  },
+  "train_in_sample_unchanged_spearman": {
+    "lightgbm_oof": 0.2051,
+    "graph_only": 0.0914,
+    "graph": 0.1926,
+    "graph_text": 0.1926,
+    "graph_mean_only": 0.0377,
+    "graph_mean": 0.1954,
+    "graph_mean_text": 0.1954
+  }
+}
