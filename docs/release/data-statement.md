@@ -6,12 +6,12 @@ Every placeholder must be filled in before release; `patch2meta.release.hf --pus
 ## Header
 
 - **Dataset title:** Patch2Meta
-- **Dataset curators:** TODO: team members' names, SUTD 50.040 Natural Language Processing, September 2026 term
+- **Dataset curators:** Wong Kang, Jovita Eliana Djoyohadikusumo, Elisha Tan Kai Yi, Fazeelathunnisa D/O Jafar Sathik Basha, and Hugo Chen (SUTD 50.040 Natural Language Processing, September 2026 term)
 - **Dataset version:** `changes.jsonl` v5, `block_labels.jsonl` v2, `gold_labels.jsonl` v1, champion-patch labels v2 (see `data/processed/MANIFEST.md` for file hashes)
-- **Data statement authors:** TODO: names
-- **Data statement version:** 1.0, 2026-12-02
-- **Contact:** TODO: email or GitHub issues link
-- **Citation:** TODO: report citation once available
+- **Data statement authors:** Wong Kang, Jovita Eliana Djoyohadikusumo, Elisha Tan Kai Yi, Fazeelathunnisa D/O Jafar Sathik Basha, and Hugo Chen
+- **Data statement version:** 1.0, 2026-12-03
+- **Contact:** Wong Kang (<kang_wong@mymail.sutd.edu.sg>), Jovita Eliana Djoyohadikusumo (<jovitaeliana_djoyohadikusumo@mymail.sutd.edu.sg>), Elisha Tan Kai Yi (<elisha_tan@mymail.sutd.edu.sg>), Fazeelathunnisa D/O Jafar Sathik Basha (<fazeelathunnisa_jafarsathikbasha@mymail.sutd.edu.sg>), Hugo Chen (<hugo_chen@mymail.sutd.edu.sg>); or https://github.com/wongkang01/patch2meta/issues
+- **Citation:** Wong Kang, Jovita Eliana Djoyohadikusumo, Elisha Tan Kai Yi, Fazeelathunnisa D/O Jafar Sathik Basha, and Hugo Chen (2026). *Patch2Meta: Forecasting League of Legends Pro Meta Shifts from Patch Notes*. SUTD 50.040 Natural Language Processing project. https://github.com/wongkang01/patch2meta
 
 ## Executive summary
 
@@ -74,8 +74,8 @@ Because 53 gold labels come from agreement between a human and an LLM, the gold 
 
 Human annotators (self-reported, optional; leave a field out rather than guess):
 
-- Person 5: TODO: age range, native language(s), League of Legends experience (years played, highest rank or role in pro/collegiate play)
-- Person 1: TODO: same fields
+- Person 5 (Hugo Chen): SUTD student, fluent in English, League of Legends player familiar with pro play (age range and solo-queue rank not self-reported).
+- Person 1 (Wong Kang): SUTD student, fluent in English, League of Legends player familiar with pro play (age range and solo-queue rank not self-reported).
 
 Annotators are students on the project team and were not paid separately.
 
@@ -121,7 +121,7 @@ Annotators are students on the project team and were not paid separately.
 - **Funding:** none; a university course project.
 - **Personal data:** no personal data is released. Pro games contain team and tournament names, but the release has only champion-level aggregates.
 - **LLM use:** block labels are produced by an LLM (Qwen3-32B). Claude Opus 5.5 was used as an independent second labeller when building the gold set, and as a coding assistant.
-- **Ethical review:** TODO: state whether the course required one (none is expected for public, non-personal data).
+- **Ethical review:** Not required by the SUTD 50.040 course for public, non-personal game and patch-note data.
 
 ## Glossary
 

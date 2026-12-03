@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+
+/*
+  Colour carries three separate meanings, and each keeps its own channel:
+    hue          which way presence moved (rise, fall)
+    fill         forecast (outline) against actual (solid)
+    hit / error  whether the call landed; amber always means the model was off
+  The accent (the same cyan as "rise") marks the page's own chrome: eyebrow, active tab, focus.
+  Riot's stated intent (buff, nerf) is a neutral-ink glyph, so "nerfed but rose" stays readable.
+*/
+:root {
+  --bg: #0e0e0e;
+  --surface: #1c1c1c;
+  --raised: #262626;
+  --line: #2c2c2c;
+  --ink: #f9f9f9;
+  --ink-2: #b8b8b8;
+  --muted: #8c8c8c;
+  --accent: #69e1f6;
+  --mark: #2f4043;
+  --rise: #69e1f6;
+  --fall: #de5d58;
+  --hit: #7ad6a0;
+  --error: #e3b057;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f6f5;
+  --surface: #ffffff;
+  --raised: #ececeb;
+  --line: #dcdcda;
+  --ink: #0e0e0e;
+  --ink-2: #474747;
+  --muted: #737373;
+  --accent: #0b8ea3;
+  --mark: #dcecef;
+  --rise: #0b8ea3;
+  --fall: #c8413c;
+  --hit: #1b8f5a;
+  --error: #a66a00;
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Inter Variable", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-mark: var(--mark);
+  --color-rise: var(--rise);
+  --color-fall: var(--fall);
+  --color-hit: var(--hit);
+  --color-error: var(--error);
+}
+
+/* Element defaults sit in the base layer so utilities can override them. */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* In the components layer so a utility on the same element (text-accent, text-ink) wins. */
+@layer components {
+  /* Small uppercase label used for column heads and section names. */
+  .label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  /* One champion call: rank, portrait, name, presence track, forecast, actual, verdict. */
+  .call {
+    display: grid;
+    grid-template-columns: 22px 32px minmax(96px, 1fr) minmax(90px, 170px) 50px 50px 20px;
+    align-items: center;
+    column-gap: 10px;
+    width: 100%;
+    padding: 5px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .call:hover {
+    background: var(--raised);
+  }
+  .call[aria-current="true"] {
+    background: var(--mark);
+  }
+  .call-head {
+    display: grid;
+    grid-template-columns: 22px 32px minmax(96px, 1fr) minmax(90px, 170px) 50px 50px 20px;
+    column-gap: 10px;
+    padding: 0 8px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 640px) {
+    .call,
+    .call-head {
+      grid-template-columns: 16px 28px minmax(64px, 1fr) 60px 40px 40px 16px;
+      column-gap: 6px;
+      padding-inline: 2px;
+    }
+  }
+}
+
+input[type="range"].scrub {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+}
+input[type="range"].scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line);
+}
+input[type="range"].scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 16px;
+  margin-top: -7px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+input[type="range"].scrub::-moz-range-track {
+  height: 2px;
+  background: var(--line);
+}
+input[type="range"].scrub::-moz-range-thumb {
+  width: 10px;
+  height: 16px;
+  border: 0;
+  background: var(--ink);
+  border-radius: 1px;
+}

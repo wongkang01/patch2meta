@@ -1,0 +1,867 @@
+[
+ {
+  "name": "Aatrox",
+  "slug": "aatrox",
+  "cdragonId": 266
+ },
+ {
+  "name": "Ahri",
+  "slug": "ahri",
+  "cdragonId": 103
+ },
+ {
+  "name": "Akali",
+  "slug": "akali",
+  "cdragonId": 84
+ },
+ {
+  "name": "Akshan",
+  "slug": "akshan",
+  "cdragonId": 166
+ },
+ {
+  "name": "Alistar",
+  "slug": "alistar",
+  "cdragonId": 12
+ },
+ {
+  "name": "Ambessa",
+  "slug": "ambessa",
+  "cdragonId": 799
+ },
+ {
+  "name": "Amumu",
+  "slug": "amumu",
+  "cdragonId": 32
+ },
+ {
+  "name": "Anivia",
+  "slug": "anivia",
+  "cdragonId": 34
+ },
+ {
+  "name": "Annie",
+  "slug": "annie",
+  "cdragonId": 1
+ },
+ {
+  "name": "Aphelios",
+  "slug": "aphelios",
+  "cdragonId": 523
+ },
+ {
+  "name": "Ashe",
+  "slug": "ashe",
+  "cdragonId": 22
+ },
+ {
+  "name": "Aurelion Sol",
+  "slug": "aurelionsol",
+  "cdragonId": 136
+ },
+ {
+  "name": "Aurora",
+  "slug": "aurora",
+  "cdragonId": 893
+ },
+ {
+  "name": "Azir",
+  "slug": "azir",
+  "cdragonId": 268
+ },
+ {
+  "name": "Bard",
+  "slug": "bard",
+  "cdragonId": 432
+ },
+ {
+  "name": "Bel'Veth",
+  "slug": "belveth",
+  "cdragonId": 200
+ },
+ {
+  "name": "Blitzcrank",
+  "slug": "blitzcrank",
+  "cdragonId": 53
+ },
+ {
+  "name": "Brand",
+  "slug": "brand",
+  "cdragonId": 63
+ },
+ {
+  "name": "Braum",
+  "slug": "braum",
+  "cdragonId": 201
+ },
+ {
+  "name": "Briar",
+  "slug": "briar",
+  "cdragonId": 233
+ },
+ {
+  "name": "Caitlyn",
+  "slug": "caitlyn",
+  "cdragonId": 51
+ },
+ {
+  "name": "Camille",
+  "slug": "camille",
+  "cdragonId": 164
+ },
+ {
+  "name": "Cassiopeia",
+  "slug": "cassiopeia",
+  "cdragonId": 69
+ },
+ {
+  "name": "Cho'Gath",
+  "slug": "chogath",
+  "cdragonId": 31
+ },
+ {
+  "name": "Corki",
+  "slug": "corki",
+  "cdragonId": 42
+ },
+ {
+  "name": "Darius",
+  "slug": "darius",
+  "cdragonId": 122
+ },
+ {
+  "name": "Diana",
+  "slug": "diana",
+  "cdragonId": 131
+ },
+ {
+  "name": "Dr. Mundo",
+  "slug": "drmundo",
+  "cdragonId": 36
+ },
+ {
+  "name": "Draven",
+  "slug": "draven",
+  "cdragonId": 119
+ },
+ {
+  "name": "Ekko",
+  "slug": "ekko",
+  "cdragonId": 245
+ },
+ {
+  "name": "Elise",
+  "slug": "elise",
+  "cdragonId": 60
+ },
+ {
+  "name": "Evelynn",
+  "slug": "evelynn",
+  "cdragonId": 28
+ },
+ {
+  "name": "Ezreal",
+  "slug": "ezreal",
+  "cdragonId": 81
+ },
+ {
+  "name": "Fiddlesticks",
+  "slug": "fiddlesticks",
+  "cdragonId": 9
+ },
+ {
+  "name": "Fiora",
+  "slug": "fiora",
+  "cdragonId": 114
+ },
+ {
+  "name": "Fizz",
+  "slug": "fizz",
+  "cdragonId": 105
+ },
+ {
+  "name": "Galio",
+  "slug": "galio",
+  "cdragonId": 3
+ },
+ {
+  "name": "Gangplank",
+  "slug": "gangplank",
+  "cdragonId": 41
+ },
+ {
+  "name": "Garen",
+  "slug": "garen",
+  "cdragonId": 86
+ },
+ {
+  "name": "Gnar",
+  "slug": "gnar",
+  "cdragonId": 150
+ },
+ {
+  "name": "Gragas",
+  "slug": "gragas",
+  "cdragonId": 79
+ },
+ {
+  "name": "Graves",
+  "slug": "graves",
+  "cdragonId": 104
+ },
+ {
+  "name": "Gwen",
+  "slug": "gwen",
+  "cdragonId": 887
+ },
+ {
+  "name": "Hecarim",
+  "slug": "hecarim",
+  "cdragonId": 120
+ },
+ {
+  "name": "Heimerdinger",
+  "slug": "heimerdinger",
+  "cdragonId": 74
+ },
+ {
+  "name": "Hwei",
+  "slug": "hwei",
+  "cdragonId": 910
+ },
+ {
+  "name": "Illaoi",
+  "slug": "illaoi",
+  "cdragonId": 420
+ },
+ {
+  "name": "Irelia",
+  "slug": "irelia",
+  "cdragonId": 39
+ },
+ {
+  "name": "Ivern",
+  "slug": "ivern",
+  "cdragonId": 427
+ },
+ {
+  "name": "Janna",
+  "slug": "janna",
+  "cdragonId": 40
+ },
+ {
+  "name": "Jarvan IV",
+  "slug": "jarvaniv",
+  "cdragonId": 59
+ },
+ {
+  "name": "Jax",
+  "slug": "jax",
+  "cdragonId": 24
+ },
+ {
+  "name": "Jayce",
+  "slug": "jayce",
+  "cdragonId": 126
+ },
+ {
+  "name": "Jhin",
+  "slug": "jhin",
+  "cdragonId": 202
+ },
+ {
+  "name": "Jinx",
+  "slug": "jinx",
+  "cdragonId": 222
+ },
+ {
+  "name": "K'Sante",
+  "slug": "ksante",
+  "cdragonId": 897
+ },
+ {
+  "name": "Kai'Sa",
+  "slug": "kaisa",
+  "cdragonId": 145
+ },
+ {
+  "name": "Kalista",
+  "slug": "kalista",
+  "cdragonId": 429
+ },
+ {
+  "name": "Karma",
+  "slug": "karma",
+  "cdragonId": 43
+ },
+ {
+  "name": "Karthus",
+  "slug": "karthus",
+  "cdragonId": 30
+ },
+ {
+  "name": "Kassadin",
+  "slug": "kassadin",
+  "cdragonId": 38
+ },
+ {
+  "name": "Katarina",
+  "slug": "katarina",
+  "cdragonId": 55
+ },
+ {
+  "name": "Kayle",
+  "slug": "kayle",
+  "cdragonId": 10
+ },
+ {
+  "name": "Kayn",
+  "slug": "kayn",
+  "cdragonId": 141
+ },
+ {
+  "name": "Kennen",
+  "slug": "kennen",
+  "cdragonId": 85
+ },
+ {
+  "name": "Kha'Zix",
+  "slug": "khazix",
+  "cdragonId": 121
+ },
+ {
+  "name": "Kindred",
+  "slug": "kindred",
+  "cdragonId": 203
+ },
+ {
+  "name": "Kled",
+  "slug": "kled",
+  "cdragonId": 240
+ },
+ {
+  "name": "Kog'Maw",
+  "slug": "kogmaw",
+  "cdragonId": 96
+ },
+ {
+  "name": "LeBlanc",
+  "slug": "leblanc",
+  "cdragonId": 7
+ },
+ {
+  "name": "Lee Sin",
+  "slug": "leesin",
+  "cdragonId": 64
+ },
+ {
+  "name": "Leona",
+  "slug": "leona",
+  "cdragonId": 89
+ },
+ {
+  "name": "Lillia",
+  "slug": "lillia",
+  "cdragonId": 876
+ },
+ {
+  "name": "Lissandra",
+  "slug": "lissandra",
+  "cdragonId": 127
+ },
+ {
+  "name": "Locke",
+  "slug": "locke",
+  "cdragonId": 805
+ },
+ {
+  "name": "Lucian",
+  "slug": "lucian",
+  "cdragonId": 236
+ },
+ {
+  "name": "Lulu",
+  "slug": "lulu",
+  "cdragonId": 117
+ },
+ {
+  "name": "Lux",
+  "slug": "lux",
+  "cdragonId": 99
+ },
+ {
+  "name": "Malphite",
+  "slug": "malphite",
+  "cdragonId": 54
+ },
+ {
+  "name": "Malzahar",
+  "slug": "malzahar",
+  "cdragonId": 90
+ },
+ {
+  "name": "Maokai",
+  "slug": "maokai",
+  "cdragonId": 57
+ },
+ {
+  "name": "Master Yi",
+  "slug": "masteryi",
+  "cdragonId": 11
+ },
+ {
+  "name": "Mel",
+  "slug": "mel",
+  "cdragonId": 800
+ },
+ {
+  "name": "Milio",
+  "slug": "milio",
+  "cdragonId": 902
+ },
+ {
+  "name": "Miss Fortune",
+  "slug": "missfortune",
+  "cdragonId": 21
+ },
+ {
+  "name": "Mordekaiser",
+  "slug": "mordekaiser",
+  "cdragonId": 82
+ },
+ {
+  "name": "Morgana",
+  "slug": "morgana",
+  "cdragonId": 25
+ },
+ {
+  "name": "Naafiri",
+  "slug": "naafiri",
+  "cdragonId": 950
+ },
+ {
+  "name": "Nami",
+  "slug": "nami",
+  "cdragonId": 267
+ },
+ {
+  "name": "Nasus",
+  "slug": "nasus",
+  "cdragonId": 75
+ },
+ {
+  "name": "Nautilus",
+  "slug": "nautilus",
+  "cdragonId": 111
+ },
+ {
+  "name": "Neeko",
+  "slug": "neeko",
+  "cdragonId": 518
+ },
+ {
+  "name": "Nidalee",
+  "slug": "nidalee",
+  "cdragonId": 76
+ },
+ {
+  "name": "Nilah",
+  "slug": "nilah",
+  "cdragonId": 895
+ },
+ {
+  "name": "Nocturne",
+  "slug": "nocturne",
+  "cdragonId": 56
+ },
+ {
+  "name": "Nunu & Willump",
+  "slug": "nunuwillump",
+  "cdragonId": 20
+ },
+ {
+  "name": "Olaf",
+  "slug": "olaf",
+  "cdragonId": 2
+ },
+ {
+  "name": "Orianna",
+  "slug": "orianna",
+  "cdragonId": 61
+ },
+ {
+  "name": "Ornn",
+  "slug": "ornn",
+  "cdragonId": 516
+ },
+ {
+  "name": "Pantheon",
+  "slug": "pantheon",
+  "cdragonId": 80
+ },
+ {
+  "name": "Poppy",
+  "slug": "poppy",
+  "cdragonId": 78
+ },
+ {
+  "name": "Pyke",
+  "slug": "pyke",
+  "cdragonId": 555
+ },
+ {
+  "name": "Qiyana",
+  "slug": "qiyana",
+  "cdragonId": 246
+ },
+ {
+  "name": "Quinn",
+  "slug": "quinn",
+  "cdragonId": 133
+ },
+ {
+  "name": "Rakan",
+  "slug": "rakan",
+  "cdragonId": 497
+ },
+ {
+  "name": "Rammus",
+  "slug": "rammus",
+  "cdragonId": 33
+ },
+ {
+  "name": "Rek'Sai",
+  "slug": "reksai",
+  "cdragonId": 421
+ },
+ {
+  "name": "Rell",
+  "slug": "rell",
+  "cdragonId": 526
+ },
+ {
+  "name": "Renata Glasc",
+  "slug": "renataglasc",
+  "cdragonId": 888
+ },
+ {
+  "name": "Renekton",
+  "slug": "renekton",
+  "cdragonId": 58
+ },
+ {
+  "name": "Rengar",
+  "slug": "rengar",
+  "cdragonId": 107
+ },
+ {
+  "name": "Riven",
+  "slug": "riven",
+  "cdragonId": 92
+ },
+ {
+  "name": "Rumble",
+  "slug": "rumble",
+  "cdragonId": 68
+ },
+ {
+  "name": "Ryze",
+  "slug": "ryze",
+  "cdragonId": 13
+ },
+ {
+  "name": "Samira",
+  "slug": "samira",
+  "cdragonId": 360
+ },
+ {
+  "name": "Sejuani",
+  "slug": "sejuani",
+  "cdragonId": 113
+ },
+ {
+  "name": "Senna",
+  "slug": "senna",
+  "cdragonId": 235
+ },
+ {
+  "name": "Seraphine",
+  "slug": "seraphine",
+  "cdragonId": 147
+ },
+ {
+  "name": "Sett",
+  "slug": "sett",
+  "cdragonId": 875
+ },
+ {
+  "name": "Shaco",
+  "slug": "shaco",
+  "cdragonId": 35
+ },
+ {
+  "name": "Shen",
+  "slug": "shen",
+  "cdragonId": 98
+ },
+ {
+  "name": "Shyvana",
+  "slug": "shyvana",
+  "cdragonId": 102
+ },
+ {
+  "name": "Singed",
+  "slug": "singed",
+  "cdragonId": 27
+ },
+ {
+  "name": "Sion",
+  "slug": "sion",
+  "cdragonId": 14
+ },
+ {
+  "name": "Sivir",
+  "slug": "sivir",
+  "cdragonId": 15
+ },
+ {
+  "name": "Skarner",
+  "slug": "skarner",
+  "cdragonId": 72
+ },
+ {
+  "name": "Smolder",
+  "slug": "smolder",
+  "cdragonId": 901
+ },
+ {
+  "name": "Sona",
+  "slug": "sona",
+  "cdragonId": 37
+ },
+ {
+  "name": "Soraka",
+  "slug": "soraka",
+  "cdragonId": 16
+ },
+ {
+  "name": "Swain",
+  "slug": "swain",
+  "cdragonId": 50
+ },
+ {
+  "name": "Sylas",
+  "slug": "sylas",
+  "cdragonId": 517
+ },
+ {
+  "name": "Syndra",
+  "slug": "syndra",
+  "cdragonId": 134
+ },
+ {
+  "name": "Tahm Kench",
+  "slug": "tahmkench",
+  "cdragonId": 223
+ },
+ {
+  "name": "Taliyah",
+  "slug": "taliyah",
+  "cdragonId": 163
+ },
+ {
+  "name": "Talon",
+  "slug": "talon",
+  "cdragonId": 91
+ },
+ {
+  "name": "Taric",
+  "slug": "taric",
+  "cdragonId": 44
+ },
+ {
+  "name": "Teemo",
+  "slug": "teemo",
+  "cdragonId": 17
+ },
+ {
+  "name": "Thresh",
+  "slug": "thresh",
+  "cdragonId": 412
+ },
+ {
+  "name": "Tristana",
+  "slug": "tristana",
+  "cdragonId": 18
+ },
+ {
+  "name": "Trundle",
+  "slug": "trundle",
+  "cdragonId": 48
+ },
+ {
+  "name": "Tryndamere",
+  "slug": "tryndamere",
+  "cdragonId": 23
+ },
+ {
+  "name": "Twisted Fate",
+  "slug": "twistedfate",
+  "cdragonId": 4
+ },
+ {
+  "name": "Twitch",
+  "slug": "twitch",
+  "cdragonId": 29
+ },
+ {
+  "name": "Udyr",
+  "slug": "udyr",
+  "cdragonId": 77
+ },
+ {
+  "name": "Urgot",
+  "slug": "urgot",
+  "cdragonId": 6
+ },
+ {
+  "name": "Varus",
+  "slug": "varus",
+  "cdragonId": 110
+ },
+ {
+  "name": "Vayne",
+  "slug": "vayne",
+  "cdragonId": 67
+ },
+ {
+  "name": "Veigar",
+  "slug": "veigar",
+  "cdragonId": 45
+ },
+ {
+  "name": "Vel'Koz",
+  "slug": "velkoz",
+  "cdragonId": 161
+ },
+ {
+  "name": "Vex",
+  "slug": "vex",
+  "cdragonId": 711
+ },
+ {
+  "name": "Vi",
+  "slug": "vi",
+  "cdragonId": 254
+ },
+ {
+  "name": "Viego",
+  "slug": "viego",
+  "cdragonId": 234
+ },
+ {
+  "name": "Viktor",
+  "slug": "viktor",
+  "cdragonId": 112
+ },
+ {
+  "name": "Vladimir",
+  "slug": "vladimir",
+  "cdragonId": 8
+ },
+ {
+  "name": "Volibear",
+  "slug": "volibear",
+  "cdragonId": 106
+ },
+ {
+  "name": "Warwick",
+  "slug": "warwick",
+  "cdragonId": 19
+ },
+ {
+  "name": "Wukong",
+  "slug": "wukong",
+  "cdragonId": 62
+ },
+ {
+  "name": "Xayah",
+  "slug": "xayah",
+  "cdragonId": 498
+ },
+ {
+  "name": "Xerath",
+  "slug": "xerath",
+  "cdragonId": 101
+ },
+ {
+  "name": "Xin Zhao",
+  "slug": "xinzhao",
+  "cdragonId": 5
+ },
+ {
+  "name": "Yasuo",
+  "slug": "yasuo",
+  "cdragonId": 157
+ },
+ {
+  "name": "Yone",
+  "slug": "yone",
+  "cdragonId": 777
+ },
+ {
+  "name": "Yorick",
+  "slug": "yorick",
+  "cdragonId": 83
+ },
+ {
+  "name": "Yunara",
+  "slug": "yunara",
+  "cdragonId": 804
+ },
+ {
+  "name": "Yuumi",
+  "slug": "yuumi",
+  "cdragonId": 350
+ },
+ {
+  "name": "Zaahen",
+  "slug": "zaahen",
+  "cdragonId": 904
+ },
+ {
+  "name": "Zac",
+  "slug": "zac",
+  "cdragonId": 154
+ },
+ {
+  "name": "Zed",
+  "slug": "zed",
+  "cdragonId": 238
+ },
+ {
+  "name": "Zeri",
+  "slug": "zeri",
+  "cdragonId": 221
+ },
+ {
+  "name": "Ziggs",
+  "slug": "ziggs",
+  "cdragonId": 115
+ },
+ {
+  "name": "Zilean",
+  "slug": "zilean",
+  "cdragonId": 26
+ },
+ {
+  "name": "Zoe",
+  "slug": "zoe",
+  "cdragonId": 142
+ },
+ {
+  "name": "Zyra",
+  "slug": "zyra",
+  "cdragonId": 143
+ }
+]
