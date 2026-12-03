@@ -161,6 +161,37 @@ uv run python -m patch2meta.eval score --split test --i-agree-to-score-test --i-
 
 `no_change` and `lightgbm_oof` are rescored only because the paired comparisons need them in the same run; their scores are already known from the main run.
 
+## Test results (2026, 19 patches)
+
+Run on 2026-12-03 at 07:17 UTC, after commit `ba08c17` fixed the method above (second line of `data/results/test_runs.log`).
+The rescored `no_change` and `lightgbm_oof` results are identical to the main run.
+
+| Model | All | Changed | Unchanged |
+|---|---|---|---|
+| no_change | 0.000 | 0.000 | 0.000 |
+| lightgbm_oof | 0.261 | 0.449 | 0.224 |
+| graph_only | 0.106 | 0.209 | 0.095 |
+| graph | 0.237 | 0.449 | 0.197 |
+| graph_text | 0.237 | 0.449 | 0.196 |
+| graph_mean_only | 0.070 | 0.268 | 0.042 |
+| graph_mean | 0.243 | 0.449 | 0.206 |
+| graph_mean_text | 0.244 | 0.449 | 0.206 |
+
+Paired differences on unchanged champions (95% patch-bootstrap interval):
+
+| Comparison | Main (sum) | Secondary (mean) |
+|---|---|---|
+| H2a: graph only − no change | +0.095 [+0.033, +0.147] | +0.042 [+0.004, +0.081] |
+| H2c: LightGBM + graph − LightGBM | −0.028 [−0.082, +0.017] | −0.018 [−0.051, +0.011] |
+| H2b: + text − graph | −0.0006 [−0.0019, +0.0007] | +0.0003 [−0.0005, +0.0012] |
+
+### Reading the test results
+
+- **H2a is supported in its stated form.** Both the main and the secondary model beat "no change" on unchanged champions, with intervals above zero. On dev, part of the main model's score came from popularity rather than neighbours (see the shuffle check), so the secondary model's +0.042 is the cleaner estimate of the neighbour effect. The shuffle check was not run on test, because it would need a third read of the test labels.
+- **H2c is not supported.** Adding the graph to LightGBM does not improve unchanged-champion ranking; both point estimates are negative and both intervals include zero. LightGBM's own neighbour features already carry what the graph stage adds.
+- **H2b is not supported.** The TF-IDF text relation changes nothing, as on dev. This tests TF-IDF links, not the embedding links named in the proposal.
+- **Changed champions:** `graph` and `graph_text` keep LightGBM's prediction on changed rows by design, so their changed-champion scores equal LightGBM's.
+
 ## Reproduce
 
 ```bash
