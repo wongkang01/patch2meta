@@ -73,11 +73,13 @@ A predictions file has one row per `prepatch_stats.parquet` row of the scored sp
 Rows flagged `new_champion` are scored as their own stratum, outside the headline numbers.
 
 `data/processed/` is committed, so `git pull` brings the latest files.
+`data/predictions/` and `data/results/` are committed too, so every model's predictions and scores are shared through git.
 `data/processed/MANIFEST.md` lists each file's current version, build date and row count; bump it in the same commit as the file.
 File names stay fixed so nobody's code breaks; older versions are in git history.
 `data/raw/` (60 MB) stays local and is rebuilt by the fetch script and `pro download`.
 The variant builds in `data/processed/variants/` (one full build per data choice) stay out of git, except `comparison.json`.
-The 2026 test labels are committed in `data/private/labels_test.parquet`; nobody scores them before the single test run after the freeze.
+The 2026 test labels are committed in `data/private/labels_test.parquet`.
+The single test run was made on 2026-12-03 (`data/results/test_runs.log`); any further read of the test labels needs `--i-agree-to-rescore-test` and team agreement.
 
 ## Block labels
 
