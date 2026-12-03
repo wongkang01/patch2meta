@@ -34,15 +34,15 @@ Riot adds "Mid-Patch Updates" sections after publishing; the parser must strip t
 
 ## Pipeline and owners
 
-Fill in names. Each person's instructions are in [`docs/tasks/`](docs/tasks/).
+Each person's instructions are in [`docs/tasks/`](docs/tasks/).
 
 | # | Owner | Owns | Writes |
 |---|---|---|---|
-| 1 | | Notes: fetch, strip mid-patch sections, split into blocks, parse numbers | `changes.jsonl` |
-| 2 | Jovita | Pro data: labels, pre-patch statistics, patch mapping, Fearless flags, relation graph; shared eval code | `labels.parquet`, `prepatch_stats.parquet`, relation graph |
-| 3 | | CommunityDragon diffs and ability text, LightGBM, graph stage | `predictions/lightgbm.csv`, `predictions/graph.csv` |
-| 4 | | Text models (DeBERTa-v3, ModernBERT), Qwen3-8B QLoRA, ablations, GPU bookings | `predictions/<model>.csv` |
-| 5 | | Block labelling with an LLM, crowd and zero-shot LLM baselines, demo, release | `block_labels.jsonl`, `predictions/crowd.csv` |
+| 1 | Wong Kang | Notes: fetch, strip mid-patch sections, split into blocks, parse numbers | `changes.jsonl` |
+| 2 | Jovita Eliana Djoyohadikusumo | Pro data: labels, pre-patch statistics, patch mapping, Fearless flags, relation graph; shared eval code, Stage 2 graph | `labels.parquet`, `prepatch_stats.parquet`, relation graph, `predictions/graph*.csv` |
+| 3 | Elisha Tan Kai Yi | CommunityDragon diffs and ability text, LightGBM baseline & OOF | `ability_text.parquet`, `predictions/lightgbm_oof.csv` |
+| 4 | Fazeelathunnisa D/O Jafar Sathik Basha | Text models (ModernBERT), Qwen3-8B QLoRA, ablations, attribution, GPU bookings | `predictions/text_*.csv`, `attribution/*.jsonl` |
+| 5 | Hugo Chen | Block labelling with an LLM, contamination study, crowd and zero-shot LLM baselines, demo, release | `block_labels.jsonl`, `predictions/crowd.csv`, `predictions/llm_zeroshot.csv` |
 
 Code goes in `src/patch2meta/<area>/` (`notes`, `pro`, `eval`, `baselines`, `models`, `crowd`, `demo`), each area owned by one person.
 
@@ -112,6 +112,8 @@ uv run python -m patch2meta.graphstage diagnose   # train and dev checks into da
 ```
 
 ## Demo site
+
+Live at **https://patch2meta.vercel.app**.
 
 `web/` is the patch-day demo: a static React site (Vite, TanStack Router and Query, Tailwind, GSAP) that replays every 2025 dev and 2026 test patch as forecast against pro reality, with the model arena and the findings.
 It reads only committed files, so a host needs Node alone (Vercel: Root Directory `web`).
