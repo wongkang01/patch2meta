@@ -35,8 +35,8 @@ const FINDINGS: Finding[] = [
   },
   {
     id: 'H1',
-    claim: 'On changed champions the text model beats LightGBM by at least 0.10.',
-    verdict: 'Not supported',
+    claim: 'On changed champions the text model beats LightGBM by at least 0.10, and the gain comes from mechanic changes, reworks, and item, map and objective changes.',
+    verdict: 'Rejected',
     tone: 'error',
     threshold: 0.1,
     pairs: [
@@ -46,18 +46,10 @@ const FINDINGS: Finding[] = [
       ['ModernBERT against LightGBM, all, test', 'text_B_modernbert_ft', 'lightgbm_oof', 'all', 'test'],
       ['Qwen3-8B QLoRA against LightGBM, all, test', 'text_qlora_qwen3_8b', 'lightgbm_oof', 'all', 'test'],
     ],
-    note: 'Both text models learn a correction to LightGBM’s forecast from the prose. The correction stayed near zero, so their rankings are LightGBM’s. Switch models on any patch to see it: almost no top-10 call changes.',
+    note: 'Both text models learn a correction to LightGBM’s forecast from the prose. The correction stayed near zero, so their rankings are LightGBM’s. Switch models on any patch to see it: almost no top-10 call changes. The second clause is not testable, because there is no gain to split by change type.',
   },
   {
     id: 'H2',
-    claim: 'The gain from prose comes from mechanic changes, reworks and system changes.',
-    verdict: 'Not testable',
-    tone: 'muted',
-    pairs: [],
-    note: 'H1 found no gain, so there is nothing to split by change type.',
-  },
-  {
-    id: 'H3',
     claim: 'On unchanged champions the graph stage beats no change, and text-similarity edges add to game-statistics edges.',
     verdict: 'Partly supported',
     tone: 'hit',
@@ -67,15 +59,15 @@ const FINDINGS: Finding[] = [
       ['Text edges added to the graph, unchanged, test', 'graph_text', 'graph', 'unchanged', 'test'],
       ['LightGBM + graph against LightGBM, unchanged, test', 'graph', 'lightgbm_oof', 'unchanged', 'test'],
     ],
-    note: 'The graph alone carries signal, text edges add nothing, and the stage does not improve on LightGBM, which already reads neighbour features from the same graph. This stage was specified after the main test results were known and scored in a second, logged test read.',
+    note: 'The graph alone carries signal, text edges add nothing, and the stage does not improve on LightGBM, whose CV-selected configuration had already dropped the graph features. This stage was specified after the main test results were known and scored in a second, logged test read.',
   },
   {
-    id: 'H4',
+    id: 'Audit',
     claim: 'An LLM scores higher on patches before its training cutoff than after it.',
     verdict: 'Not supported',
     tone: 'error',
     pairs: [],
-    note: 'Neither Qwen3-32B (cutoff 2025-04-29; notes gap −0.027 [−0.115, +0.071], anon drop +0.005 [−0.080, +0.099]) nor Qwen3-235B (cutoff 2025-07-22; notes gap −0.003 [−0.126, +0.123], anon drop +0.033 [−0.093, +0.140]) forecasts better before its cutoff on train + dev patches. Both show modest pre-cutoff closed-book recall (+0.051 and +0.095, still far below 0.89 previous-patch persistence), but that era knowledge does not carry into forecasting.',
+    note: 'Neither Qwen3-32B (cutoff 2025-04-29; notes gap −0.027 [−0.115, +0.071], anon drop +0.005 [−0.080, +0.099]) nor Qwen3-235B (cutoff 2025-07-22; notes gap −0.003 [−0.126, +0.123], anon drop +0.033 [−0.093, +0.140]) forecasts better before its cutoff on train + dev patches. Both recall pre-cutoff patches better than later ones (by +0.082 and +0.113 relative to persistence), but their recall (0.13 and 0.27) stays far below the 0.89 from copying the previous patch, and that memory does not carry into forecasting.',
   },
 ]
 
@@ -120,7 +112,7 @@ export function FindingsPage() {
       <h1 className="m-0 font-display text-[30px] leading-tight font-bold">Findings</h1>
       <p className="mt-1 max-w-[70ch] text-ink-2">
         Mean within-patch Spearman between forecast and realised change in presence, with 95% intervals from resampling patches. The 2026 test patches were scored
-        once after the model freeze.
+        after the model freeze, in one logged run plus a second logged read for the graph stage.
       </p>
 
       <div className="mt-6 mb-2 flex items-baseline gap-5">
@@ -208,7 +200,7 @@ export function FindingsPage() {
             <span className="num text-base text-ink">{rho(reversion?.top10Fall.mean, false, 2)}</span> on fallers, so the model's edge is in ranking changed
             champions and in risers, not in spotting which popular picks drop.
           </li>
-          <li>Forecast sizes are conservative: actual changes are typically about three times larger than the forecast. Read the order, not the size.</li>
+          <li>Forecast sizes are conservative: actual changes are typically about 2.6 times larger than the forecast. Read the order, not the size.</li>
         </ul>
       </section>
     </div>

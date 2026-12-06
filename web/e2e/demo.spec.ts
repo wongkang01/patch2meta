@@ -79,7 +79,7 @@ test('patch day replay, model arena and findings', async ({ page }, info) => {
   await page.goto('/findings')
   await expect(page.getByTestId('arena').getByRole('row').nth(1)).toContainText('LightGBM')
   await expect(page.getByTestId('arena')).toContainText('0.261')
-  await expect(page.getByTestId('finding-H1')).toContainText('Not supported')
+  await expect(page.getByTestId('finding-H1')).toContainText('Rejected')
   await shot('6-findings')
 
   await page.goto('/method')

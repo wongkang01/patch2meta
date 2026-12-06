@@ -39,12 +39,12 @@ Model card following Mitchell et al. (2019).
 
 ## Factors
 
-Performance is reported separately for:
+Results are broken down by:
 
 - **Changed vs unchanged champions:** champions directly changed in the notes vs champions only affected through others' changes, items or systems.
-- **Draft format:** Standard vs Fearless-heavy patches (2025 onward), plus eval-only sensitivity rescoring on Fearless Game-1-only (`docs/posthoc-analysis.md`).
+- **Draft format:** not reported separately, because every dev and test patch is mostly Fearless; a 2025 dev rescoring that counts only game 1 of each Fearless series is in `docs/posthoc-analysis.md`.
 - **New champions:** scored as their own stratum, outside the headline numbers.
-- **Disabled / pro-illegal champions:** deferred as a standalone stratum and noted in error analysis (`docs/analysis-plan.md`).
+- **Disabled / pro-illegal champions:** deferred and not analysed (`docs/analysis-plan.md`).
 - **Tournament tier:** all tournaments (primary) and major leagues only (eval-only secondary sensitivity on dev, `docs/posthoc-analysis.md`).
 
 ## Metrics

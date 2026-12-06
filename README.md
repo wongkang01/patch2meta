@@ -24,9 +24,9 @@ The account password is shared in the team chat, never in this repo.
 | [LoL Wiki version pages](https://wiki.leagueoflegends.com/en-us/V9.22) | Change lines in templated wikitext; patch chain and release dates | 9.1 to now | MediaWiki API |
 | [Riot patch notes, en-us](https://www.leagueoflegends.com/en-us/news/tags/patch-notes/) | The same lines plus Riot's rationale prose | 9.1 to now (the en-sg index only lists 12.17 on) | Public HTML |
 | Wayback Machine | Fallback if a Riot page disappears | First capture after release | CDX API |
-| gptilt (Leaguepedia) on Hugging Face | Pro games with picks and bans | 2011 to 2026 | HF datasets |
-| Oracle's Elixir | Cross-check, draft order | 2014 to 2026 | CSV downloads |
-| CommunityDragon | Ability text; checks parsed numbers | 10.1 on | Static JSON |
+| gptilt (Leaguepedia) on Hugging Face | Pro games with picks and bans (96,835 used) | 2019 to 2025 | HF datasets |
+| Leaguepedia Cargo API | 2026 pro games (12,260) and draft order | 2019 to 2026 | Cargo API |
+| CommunityDragon | Ability text (the numeric check of parsed values was deferred) | 10.1 on | Static JSON |
 | Reddit via Arctic Shift | Crowd baseline from patch preview threads | | Arctic Shift API |
 
 The wiki has no rationale text, so the prose comes from the Riot pages.
@@ -62,7 +62,7 @@ Validate rows against it before writing, and change a contract only in a PR that
 | `data/processed/changes_sample.csv` | 150 gameplay `ChangeBlock`s for hand labelling | 1 |
 | `data/processed/block_labels.jsonl` | `BlockLabel` | 5 |
 | `data/processed/labels.parquet` (train and dev) | `ChampionPatch` | 2 |
-| `data/private/labels_test.parquet` (2026 test rows; scored only in the single test run after the freeze) | `ChampionPatch` | 2 |
+| `data/private/labels_test.parquet` (2026 test rows; read only through logged test runs) | `ChampionPatch` | 2 |
 | `data/processed/prepatch_stats.parquet` (model inputs, all splits) | `PrePatchStats` | 2 |
 | `data/processed/patch_map.csv` | `PatchMapRow` | 2 |
 | `data/processed/relation_graph.parquet` | `RelationEdge` | 2 |
@@ -79,17 +79,17 @@ File names stay fixed so nobody's code breaks; older versions are in git history
 `data/raw/` (60 MB) stays local and is rebuilt by the fetch script and `pro download`.
 The variant builds in `data/processed/variants/` (one full build per data choice) stay out of git, except `comparison.json`.
 The 2026 test labels are committed in `data/private/labels_test.parquet`.
-The single test run was made on 2026-12-03 (`data/results/test_runs.log`); any further read of the test labels needs `--i-agree-to-rescore-test` and team agreement.
+The main test run was made on 2026-12-03 at 06:41 UTC, and a second logged read scored the graph stage at 07:17 UTC (`data/results/test_runs.log`). Any further read through `patch2meta.eval` needs `--i-agree-to-score-test --i-agree-to-rescore-test` and team agreement. The demo export (`patch2meta.demo.export`) also reads the test labels, to show realised outcomes.
 
 ## Block labels
 
-An LLM labels every block with a `ChangeType` and a stated `Intent` (definitions in `schema.py`).
+Qwen3-32B labels every gameplay block with a `ChangeType` and a stated `Intent` (definitions in `schema.py`), and a fixed rule labels blocks with no gameplay line.
 Intent is what Riot says it is doing ("it's time to nerf her" is a nerf even if Q damage goes up), not a prediction.
 One person labels 100 random blocks, sampled across eras and block kinds, without seeing the model's labels; we report agreement per label.
 
 ## Evaluation
 
-Train on 2019 to 2024 patches, dev on 2025, test on 2026 (26.01 to 26.20), scored once after the model freeze.
+Train on 2019 to 2024 patches, dev on 2025, test on 2026 (26.01 to 26.20), scored after the model freeze.
 Primary metric: mean within-patch Spearman between predicted and realised Δpresence, for changed, unchanged and all champions.
 All models are scored by the same code in `src/patch2meta/eval/`.
 Model inputs use only games played before cut(P), 00:00 UTC on the day before P's release date, when the notes are usually out.
