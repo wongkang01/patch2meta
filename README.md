@@ -101,6 +101,8 @@ uv run python -m patch2meta.pro build        # games, patch map, labels, pre-pat
 uv run python -m patch2meta.pro variants     # one build per open data choice in data/processed/variants/, compared
 uv run python -m patch2meta.eval baselines   # no_change, last_delta, mean_reversion
 uv run python -m patch2meta.eval score --split dev
+uv run python -m patch2meta.models.lgbm.features  # data/features/lgbm_features.parquet, the LightGBM inputs
+uv run python -m patch2meta.models.lgbm.groups    # post hoc: LightGBM refit per input group (report Table 8)
 uv run python -m patch2meta.pro share        # optional: data/share/, a bundle with train and dev rows only
 ```
 
