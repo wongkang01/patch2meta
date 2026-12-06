@@ -1,0 +1,469 @@
+{
+  "note": "LLM vs System 1 comparison (Qwen3-32B vs TypeSafe Jev 1.14 via OpenRouter Decisions API). Forecasting is evaluated on 2025 dev only; the frozen 2026 test set is never read.",
+  "labelling_100_blocks": {
+    "n_blocks": 100,
+    "jev_model": [
+      "typesafe/jev-1.14-20261014"
+    ],
+    "jev_cost_usd": 0.00996,
+    "jev_median_latency_s": 0.496,
+    "vs_gold": {
+      "qwen3_32b": {
+        "change_type_acc": 0.95,
+        "change_type_kappa": 0.9365,
+        "intent_acc": 0.8,
+        "intent_kappa": 0.725,
+        "both_exact_acc": 0.76,
+        "joint_brier": 0.1888,
+        "intent_brier": 0.1578,
+        "intent_selective_acc": {
+          "cov_60": 0.8833,
+          "cov_70": 0.8429,
+          "cov_80": 0.8,
+          "cov_90": 0.8
+        }
+      },
+      "jev": {
+        "change_type_acc": 1.0,
+        "change_type_kappa": 1.0,
+        "intent_acc": 0.86,
+        "intent_kappa": 0.8117,
+        "both_exact_acc": 0.86,
+        "joint_brier": 0.0933,
+        "intent_brier": 0.086,
+        "intent_selective_acc": {
+          "cov_60": 0.9833,
+          "cov_70": 0.9571,
+          "cov_80": 0.9625,
+          "cov_90": 0.9222
+        }
+      }
+    },
+    "vs_human": {
+      "qwen3_32b": {
+        "change_type_acc": 0.95,
+        "change_type_kappa": 0.9358,
+        "intent_acc": 0.69,
+        "intent_kappa": 0.5802,
+        "both_exact_acc": 0.66,
+        "joint_brier": 0.2478,
+        "intent_brier": 0.2238,
+        "intent_selective_acc": {
+          "cov_60": 0.7833,
+          "cov_70": 0.7714,
+          "cov_80": 0.725,
+          "cov_90": 0.7222
+        }
+      },
+      "jev": {
+        "change_type_acc": 0.94,
+        "change_type_kappa": 0.9237,
+        "intent_acc": 0.72,
+        "intent_kappa": 0.626,
+        "both_exact_acc": 0.67,
+        "joint_brier": 0.2065,
+        "intent_brier": 0.1696,
+        "intent_selective_acc": {
+          "cov_60": 0.8667,
+          "cov_70": 0.8286,
+          "cov_80": 0.8,
+          "cov_90": 0.7778
+        }
+      }
+    }
+  },
+  "forecasting_2025_dev": {
+    "meta": {
+      "normal": {
+        "n_patches": 24,
+        "cost_usd": 0.03379,
+        "median_latency_s": 0.87,
+        "model": [
+          "typesafe/jev-1.14-20261014"
+        ]
+      },
+      "anon": {
+        "n_patches": 24,
+        "cost_usd": 0.03517,
+        "median_latency_s": 0.853,
+        "model": [
+          "typesafe/jev-1.14-20261014"
+        ]
+      }
+    },
+    "dev_24_patches": {
+      "lightgbm": {
+        "n_patches": 24,
+        "all": {
+          "mean": 0.234,
+          "ci": [
+            0.19,
+            0.281
+          ]
+        },
+        "changed": {
+          "mean": 0.4394,
+          "ci": [
+            0.3379,
+            0.5391
+          ]
+        },
+        "unchanged": {
+          "mean": 0.1901,
+          "ci": [
+            0.139,
+            0.2414
+          ]
+        },
+        "top10_risers": 0.1292,
+        "top10_fallers": 0.4
+      },
+      "modernbert_ft": {
+        "n_patches": 24,
+        "all": {
+          "mean": 0.2336,
+          "ci": [
+            0.1889,
+            0.2809
+          ]
+        },
+        "changed": {
+          "mean": 0.4397,
+          "ci": [
+            0.339,
+            0.539
+          ]
+        },
+        "unchanged": {
+          "mean": 0.1901,
+          "ci": [
+            0.1392,
+            0.2409
+          ]
+        },
+        "top10_risers": 0.1292,
+        "top10_fallers": 0.4
+      },
+      "qwen3_8b_qlora": {
+        "n_patches": 24,
+        "all": {
+          "mean": 0.2311,
+          "ci": [
+            0.1864,
+            0.2785
+          ]
+        },
+        "changed": {
+          "mean": 0.4401,
+          "ci": [
+            0.3375,
+            0.5394
+          ]
+        },
+        "unchanged": {
+          "mean": 0.1867,
+          "ci": [
+            0.1346,
+            0.2388
+          ]
+        },
+        "top10_risers": 0.1292,
+        "top10_fallers": 0.4042
+      },
+      "jev": {
+        "n_patches": 24,
+        "all": {
+          "mean": 0.0462,
+          "ci": [
+            0.0125,
+            0.0821
+          ]
+        },
+        "changed": {
+          "mean": 0.4628,
+          "ci": [
+            0.3619,
+            0.5629
+          ]
+        },
+        "unchanged": {
+          "mean": -0.0565,
+          "ci": [
+            -0.0919,
+            -0.0201
+          ]
+        },
+        "top10_risers": 0.1208,
+        "top10_fallers": 0.2875
+      },
+      "jev_anon": {
+        "n_patches": 24,
+        "all": {
+          "mean": 0.0003,
+          "ci": [
+            -0.0419,
+            0.0419
+          ]
+        },
+        "changed": {
+          "mean": 0.4555,
+          "ci": [
+            0.3531,
+            0.5547
+          ]
+        },
+        "unchanged": {
+          "mean": -0.1138,
+          "ci": [
+            -0.1627,
+            -0.0633
+          ]
+        },
+        "top10_risers": 0.1375,
+        "top10_fallers": 0.275
+      }
+    },
+    "dev_15_post_qwen_patches": {
+      "lightgbm": {
+        "n_patches": 15,
+        "all": {
+          "mean": 0.2383,
+          "ci": [
+            0.1774,
+            0.3097
+          ]
+        },
+        "changed": {
+          "mean": 0.4622,
+          "ci": [
+            0.3687,
+            0.5564
+          ]
+        },
+        "unchanged": {
+          "mean": 0.1841,
+          "ci": [
+            0.116,
+            0.2653
+          ]
+        },
+        "top10_risers": 0.1333,
+        "top10_fallers": 0.36
+      },
+      "modernbert_ft": {
+        "n_patches": 15,
+        "all": {
+          "mean": 0.2383,
+          "ci": [
+            0.177,
+            0.3104
+          ]
+        },
+        "changed": {
+          "mean": 0.4625,
+          "ci": [
+            0.3664,
+            0.5583
+          ]
+        },
+        "unchanged": {
+          "mean": 0.1843,
+          "ci": [
+            0.1165,
+            0.265
+          ]
+        },
+        "top10_risers": 0.1333,
+        "top10_fallers": 0.36
+      },
+      "qwen3_32b_zeroshot": {
+        "n_patches": 15,
+        "all": {
+          "mean": 0.0774,
+          "ci": [
+            -0.0173,
+            0.1725
+          ]
+        },
+        "changed": {
+          "mean": 0.3803,
+          "ci": [
+            0.2582,
+            0.5005
+          ]
+        },
+        "unchanged": {
+          "mean": -0.0592,
+          "ci": [
+            -0.1228,
+            -0.0056
+          ]
+        },
+        "top10_risers": 0.1067,
+        "top10_fallers": 0.24
+      },
+      "jev": {
+        "n_patches": 15,
+        "all": {
+          "mean": 0.0434,
+          "ci": [
+            0.0012,
+            0.0895
+          ]
+        },
+        "changed": {
+          "mean": 0.4946,
+          "ci": [
+            0.396,
+            0.5928
+          ]
+        },
+        "unchanged": {
+          "mean": -0.0756,
+          "ci": [
+            -0.1241,
+            -0.0181
+          ]
+        },
+        "top10_risers": 0.1267,
+        "top10_fallers": 0.2667
+      },
+      "jev_anon": {
+        "n_patches": 15,
+        "all": {
+          "mean": -0.0025,
+          "ci": [
+            -0.0564,
+            0.0544
+          ]
+        },
+        "changed": {
+          "mean": 0.4809,
+          "ci": [
+            0.3795,
+            0.5848
+          ]
+        },
+        "unchanged": {
+          "mean": -0.132,
+          "ci": [
+            -0.2018,
+            -0.0578
+          ]
+        },
+        "top10_risers": 0.14,
+        "top10_fallers": 0.26
+      }
+    },
+    "paired_differences": {
+      "jev_minus_qwen3_32b_15p_all": {
+        "mean_difference": -0.034,
+        "ci": [
+          -0.1158,
+          0.0498
+        ],
+        "n_patches": 15,
+        "share_patches_a_better": 0.4667
+      },
+      "jev_minus_qwen3_32b_15p_changed": {
+        "mean_difference": 0.1143,
+        "ci": [
+          0.0008,
+          0.2541
+        ],
+        "n_patches": 15,
+        "share_patches_a_better": 0.6667
+      },
+      "jev_anon_minus_qwen3_32b_15p_changed": {
+        "mean_difference": 0.1006,
+        "ci": [
+          -0.0109,
+          0.2438
+        ],
+        "n_patches": 15,
+        "share_patches_a_better": 0.6
+      },
+      "jev_minus_jev_anon_24p_all": {
+        "mean_difference": 0.0459,
+        "ci": [
+          0.025,
+          0.0681
+        ],
+        "n_patches": 24,
+        "share_patches_a_better": 0.7917
+      },
+      "jev_minus_jev_anon_24p_changed": {
+        "mean_difference": 0.0073,
+        "ci": [
+          -0.0096,
+          0.0239
+        ],
+        "n_patches": 24,
+        "share_patches_a_better": 0.5417
+      },
+      "jev_minus_lgbm_24p_all": {
+        "mean_difference": -0.1878,
+        "ci": [
+          -0.2334,
+          -0.141
+        ],
+        "n_patches": 24,
+        "share_patches_a_better": 0.0417
+      },
+      "jev_minus_lgbm_24p_changed": {
+        "mean_difference": 0.0234,
+        "ci": [
+          -0.0666,
+          0.1198
+        ],
+        "n_patches": 24,
+        "share_patches_a_better": 0.5833
+      },
+      "jev_minus_modernbert_24p_changed": {
+        "mean_difference": 0.0231,
+        "ci": [
+          -0.0669,
+          0.12
+        ],
+        "n_patches": 24,
+        "share_patches_a_better": 0.5833
+      }
+    },
+    "exploratory_changed_blend": {
+      "lgbm_plus_jev": {
+        "corr_with_lgbm": 0.7073,
+        "changed_mean": 0.502,
+        "changed_ci": [
+          0.4018,
+          0.5899
+        ],
+        "vs_lgbm": {
+          "mean_difference": 0.0625,
+          "ci": [
+            0.0068,
+            0.1217
+          ],
+          "n_patches": 24,
+          "share_patches_a_better": 0.625
+        }
+      },
+      "lgbm_plus_jev_anon": {
+        "corr_with_lgbm": 0.7113,
+        "changed_mean": 0.4858,
+        "changed_ci": [
+          0.3889,
+          0.574
+        ],
+        "vs_lgbm": {
+          "mean_difference": 0.0464,
+          "ci": [
+            -0.0049,
+            0.1026
+          ],
+          "n_patches": 24,
+          "share_patches_a_better": 0.5833
+        }
+      }
+    }
+  }
+}
