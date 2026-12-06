@@ -60,7 +60,7 @@ Every block has one `change_type` and one `intent` label, following `docs/labell
 | `qwen/qwen3-32b` | 6,445 gameplay blocks | LLM via OpenRouter, given the guideline, 10 blocks per request |
 | `rule` | 2,630 blocks with no gameplay line | Fixed rule: `bug_fix` / `fix_qol` |
 | `human` | 100 sampled gameplay blocks | One project member (Person 5), labelled before seeing LLM labels |
-| `gold` | the same 100 blocks | Adjudicated: 53 blocks where Person 5 and an independent Claude Opus 5.5 labelling agreed were kept; the rest were confirmed by a second project member (Person 1, 33 blocks) or re-adjudicated against the guideline (14 blocks) |
+| `gold` | the same 100 blocks | Agreed by two project members: Person 5 labelled the blocks blind and Claude Opus 5.5 labelled them independently. The 53 labels on which they agreed were kept. Person 1 reviewed the other 47 against the guideline, keeping the Opus label in some cases and proposing a different label in others, and Person 5 agreed to each final label |
 
 Agreement on the 100 gold blocks:
 
@@ -70,7 +70,7 @@ Agreement on the 100 gold blocks:
 | `qwen/qwen3-32b` vs `human` (fully LLM-independent) | 0.95 (κ 0.94) | 0.69 (κ 0.58) |
 | `qwen/qwen3-32b` vs `gold` | 0.95 (κ 0.94) | 0.80 (κ 0.73) |
 
-Because 53 gold labels come from agreement between a human and an LLM, the gold set is not fully independent of LLM judgement.
+Every gold label is agreed by both members, but because the Opus labels were among the candidates, the gold set is not fully independent of LLM judgement; `qwen/qwen3-32b` vs `human` is the fully independent comparison.
 
 Human annotators (self-reported, optional; leave a field out rather than guess):
 
@@ -120,7 +120,7 @@ Annotators are students on the project team and were not paid separately.
 
 - **Funding:** none; a university course project.
 - **Personal data:** no personal data is released. Pro games contain team and tournament names, but the release has only champion-level aggregates.
-- **LLM use:** block labels are produced by an LLM (Qwen3-32B). Claude Opus 5.5 was used as an independent second labeller when building the gold set, and as a coding assistant.
+- **LLM use:** block labels are produced by an LLM (Qwen3-32B). Claude Opus 5.5 labelled the 100 gold blocks as a second opinion for the human review that produced the gold set, and as a coding assistant.
 - **Ethical review:** Not required by the SUTD 50.040 course for public, non-personal game and patch-note data.
 
 ## Glossary
