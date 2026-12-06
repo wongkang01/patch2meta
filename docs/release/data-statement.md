@@ -17,8 +17,8 @@ Every placeholder must be filled in before release; `patch2meta.release.hf --pus
 
 Patch2Meta pairs every League of Legends patch note from patch 9.1 (January 2019) to 26.23 (November 2026) with what professional teams drafted afterwards.
 The text is the official English (en-US) patch notes written by Riot Games, split into 9,075 blocks (one per champion, item, rune or system heading) with 26,787 change lines and, for 5,304 of the 6,445 gameplay blocks, Riot's own rationale for the change.
-Each block carries a change type and Riot's stated intent (buff, nerf, shift, …), labelled by an LLM and checked against a 100-block human gold set.
-The target is each champion's pro draft presence (share of pro games in which it was picked or banned) on each pro patch, built from 109,095 pro games.
+Each block carries a change type and Riot's stated intent (buff, nerf, shift, …). Qwen3-32B labelled the 6,445 gameplay blocks and a fixed rule the other 2,630. The LLM labels were checked against a 100-block gold set agreed by two project members: 53 labels where one member's blind labels and a second LLM labelling agreed, and 47 reviewed by the second member against the guideline, with the first member agreeing to each final label.
+The target is the change in each champion's pro draft presence (share of pro games in which it was picked or banned) from the previous pro patch, built from 109,095 pro games.
 It was built to study whether a model can forecast how the pro meta shifts from the notes alone, before teams play the patch.
 
 ## Curation rationale
@@ -26,7 +26,7 @@ It was built to study whether a model can forecast how the pro meta shifts from 
 - **Why these texts:** patch notes are the only public, patch-day description of what changes. The project asks how much the prose (especially Riot's stated rationale) adds over the parsed numbers, so every patch since 9.1 is included and nothing is selected by outcome.
 - **Unit:** one block per heading in a patch's notes, because pro presence is per champion and most notes are organised per champion, item, rune or system.
 - **Patches:** 192 Riot patches with parsed notes in `changes.jsonl` (194 rows in `patch_map.csv`, including hotfix sub-patches `10.16b` and `10.25b`). Pro patches with fewer than 100 pro games (20) are merged with the next one: a pro patch then covers every Riot patch since the previous kept pro patch (174 kept pro patches; 173 with a prior kept patch for Δpresence).
-- **Splits:** 2019–2024 train (130 pro patches), 2025 dev (24), 2026 test (19); the latest pro patch, 26.22, has no split yet. 2026 labels are held out of the release until the project's single test run.
+- **Splits:** 2019–2024 train (130 pro patches), 2025 dev (24), 2026 test (19); the latest pro patch, 26.22, has no split yet. The release includes the 2026 test labels, published after the test run on 2026-12-03.
 - **Pro games:** all tournaments with patch information, 2019-01-12 to 2026-11-16, 2,402 tournaments. Major-league-only results are a secondary analysis, not a separate file.
 
 ## Documentation for source datasets
