@@ -120,7 +120,7 @@ Annotators are students on the project team and were not paid separately.
 
 - **Funding:** none; a university course project.
 - **Personal data:** no personal data is released. Pro games contain team and tournament names, but the release has only champion-level aggregates.
-- **LLM use:** block labels are produced by an LLM (Qwen3-32B). Claude Opus 5.5 labelled the 100 gold blocks as a second opinion for the human review that produced the gold set, and as a coding assistant.
+- **LLM use:** block labels are produced by an LLM (Qwen3-32B). Claude Opus 5.5 labelled the 100 gold blocks as a second opinion for the human review that produced the gold set.
 - **Ethical review:** Not required by the SUTD 50.040 course for public, non-personal game and patch-note data.
 
 ## Glossary
